@@ -291,6 +291,7 @@ load();
  const setTip=(title,steps,note)=>{const t=q('iosTipTitle'),l=q('iosTipList'),n=q('iosTipNote');if(t)t.textContent=title;if(l)l.innerHTML=steps.map(s=>'<li>'+s+'</li>').join('');if(n)n.textContent=note||'';openTip()};
  const isInApp=/FBAN|FBAV|FB_IAB|Instagram|Line\/|WhatsApp|Snapchat|TikTok|Twitter|; wv\)|GSA\//i.test(navigator.userAgent);
  btn.onclick=async()=>{
+  if(!deferred&&!isIOS()&&!isInApp){await new Promise(res=>{var t=0;var iv=setInterval(function(){t+=120;if(deferred||t>=3000){clearInterval(iv);res()}},120)})}
   if(deferred){const p=deferred;deferred=null;try{const c=await p.prompt();const u=await p.userChoice;if(u&&u.outcome==='accepted')hide()}catch(e){}return}
   if(isIOS()){setTip('تثبيت التطبيق على الآيفون',['دوسوا على زرار المشاركة في سفاري (المربع اللي فيه سهم لفوق).','اختاروا «إضافة إلى الشاشة الرئيسية».','دوسوا «إضافة».'],'بعد كده افتحوا التطبيق من أيقونة Grades على الشاشة الرئيسية، وهيفتح على طول من غير شريط المتصفح.');return}
   if(isInApp){setTip('افتحوا التطبيق في كروم الأول',['دوسوا على النقط التلاتة فوق، أو على زرار المشاركة.','اختاروا «افتح في المتصفح» أو «Open in Chrome».','وبعدها ارجعوا دوسوا على زرار التثبيت تاني.'],'التثبيت مبيشتغلش جوه تطبيقات زي فيسبوك وانستجرام والواتس.');return}
