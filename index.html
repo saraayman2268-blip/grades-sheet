@@ -71,6 +71,9 @@ h1#app span{font-size:3.1rem;color:transparent;margin:0}
 header{gap:10px;padding:8px 12px 10px}
 header .by{flex:1;color:#fff;font-weight:800;font-size:14px;line-height:1.6}
 header .by small{display:block;color:#d0f4e0;font-size:12.5px;font-weight:600}
+header .by small.role{display:flex;align-items:center;gap:6px}
+header .by small.role a.fb{display:inline-flex;flex:none;line-height:0;border-radius:50%;transform:translateY(.5px)}
+header .by small.role a.fb:active{opacity:.75}
 h1#app{display:block;width:max-content;margin:0 auto 12px;padding:0 28px;border-radius:999px;background-image:linear-gradient(90deg,#ff99c8,#ffb36b,#fcf5bf,#a8defa,#c9a0ff),linear-gradient(#1f1b33,#1f1b33);-webkit-background-clip:text,border-box;background-clip:text,border-box;text-align:center}
 #installRow[hidden],#iosTip[hidden]{display:none!important}
 #installRow{margin-bottom:10px}
@@ -85,7 +88,7 @@ h1#app{display:block;width:max-content;margin:0 auto 12px;padding:0 28px;border-
 </style>
 </head>
 <body><main>
-<header><img id="logo" alt="Sarah Ayman" width="76" height="76" style="flex:none"><div class="by">By Sarah Ayman Mousa<small>English Teacher</small></div><button id="mode" type="button"></button></header>
+<header><img id="logo" alt="Sarah Ayman" width="76" height="76" style="flex:none"><div class="by">By Sarah Ayman Mousa<small class="role"><span>English Teacher</span><a class="fb" href="https://www.facebook.com/share/1EV2rX1Ybu/" target="_blank" rel="noopener" aria-label="Facebook page"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path fill="#1877F2" d="M12 2C6.48 2 2 6.48 2 12c0 4.99 3.66 9.13 8.44 9.88v-6.99H7.9v-2.89h2.54V9.85c0-2.51 1.49-3.9 3.77-3.9 1.09 0 2.24.2 2.24.2v2.46h-1.26c-1.24 0-1.63.77-1.63 1.56v1.87h2.78l-.44 2.89h-2.34v6.99C18.34 21.13 22 16.99 22 12c0-5.52-4.48-10-10-10z"/></svg></a></small></div><button id="mode" type="button"></button></header>
 <h1 id="app" dir="ltr"><span>G</span>rades</h1>
 <div class="row" id="stages"><button type="button">المرحلة الابتدائية</button><button type="button">المرحلة الإعدادية</button></div>
 <div class="row"><select id="grade" aria-label="الصف الدراسي"></select><select id="cls" aria-label="الفصل"></select></div>
