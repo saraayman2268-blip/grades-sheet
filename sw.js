@@ -1,5 +1,5 @@
 /* Grades — offline app shell. Bump VERSION when the app files change. */
-const VERSION = 'grades-shell-v4';
+const VERSION = 'grades-shell-v5';
 const SHELL = [
   './',
   './index.html',
