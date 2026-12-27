@@ -3,6 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ff99c8">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Grades">
 <title>كشف متوسط الشهور</title>
 <meta name="claude:search" content="حاسبة درجات بالعربي للمعلمين. تسجل التقييمات وكشكول الحصة والواجب والمواظبة لستة عشر أسبوعا في أربعة شهور مع امتحاني الشهر الأول والثاني، وتحسب المتوسطات لكل طالب. شكلها كشف درجات مدرسي.">
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&family=Poppins:wght@800&display=swap" rel="stylesheet">
@@ -64,6 +72,16 @@ header{gap:10px;padding:8px 12px 10px}
 header .by{flex:1;color:#fff;font-weight:800;font-size:14px;line-height:1.6}
 header .by small{display:block;color:#d0f4e0;font-size:12.5px;font-weight:600}
 h1#app{display:block;width:max-content;margin:0 auto 12px;padding:0 28px;border-radius:999px;background-image:linear-gradient(90deg,#ff99c8,#ffb36b,#fcf5bf,#a8defa,#c9a0ff),linear-gradient(#1f1b33,#1f1b33);-webkit-background-clip:text,border-box;background-clip:text,border-box;text-align:center}
+#installRow[hidden],#iosTip[hidden]{display:none!important}
+#installRow{margin-bottom:10px}
+#install{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:11px 14px}
+#install svg{flex:none}
+#iosTip{position:fixed;inset:0;z-index:60;background:#35304a80;display:flex;align-items:flex-end;justify-content:center;padding:14px}
+#iosTip .tip{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:22px;padding:18px;max-width:420px;width:100%;box-shadow:0 12px 34px #35304a66}
+#iosTip h3{margin:0 0 10px;font-size:1.1rem;color:var(--main)}
+#iosTip ol{margin:0 0 10px;padding-inline-start:22px;font-size:.95rem;line-height:1.95}
+#iosTip p{margin:0 0 14px;font-size:.9rem;color:var(--mute);line-height:1.7}
+#iosTip .tip button{width:100%;padding:11px}
 </style>
 </head>
 <body><main>
@@ -73,6 +91,8 @@ h1#app{display:block;width:max-content;margin:0 auto 12px;padding:0 28px;border-
 <div class="row"><select id="grade" aria-label="الصف الدراسي"></select><select id="cls" aria-label="الفصل"></select></div>
 <div class="row"><select id="view" aria-label="الصفحة"></select><label style="margin:0">عدد الطلاب <input id="cnt" type="number" min="1" max="80"></label></div>
 <div class="row"><button type="button" id="pdf">طباعة PDF لكشف المتوسط</button></div>
+<div class="row" id="installRow" hidden><button type="button" id="install"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v11"/><path d="M7.5 10.5 12 15l4.5-4.5"/><path d="M4.5 17.5v1.5a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-1.5"/></svg><span>ثبّتى التطبيق على الموبايل</span></button></div>
+<div id="iosTip" hidden><div class="tip" role="dialog" aria-modal="true" aria-labelledby="iosTipTitle"><h3 id="iosTipTitle">تثبيت التطبيق على الآيفون</h3><ol><li>دوسى على زرار المشاركة في سفاري (المربع اللى فيه سهم لفوق).</li><li>اختارى «إضافة إلى الشاشة الرئيسية».</li><li>دوسى «إضافة».</li></ol><p>بعد كده افتحى التطبيق من أيقونة Grades على الشاشة الرئيسية، وهيفتح على طول من غير شريط المتصفح.</p><button type="button" id="iosTipOk">تمام</button></div></div>
 <div id="st" role="status">جارى تحميل درجاتك…</div>
 <div id="wk"></div>
 <section id="out"></section>
@@ -244,5 +264,38 @@ $('pdf').onclick=async()=>{
   $('st').textContent='ملف PDF جاهز'}
  catch(e){$('st').textContent=e.code==='declined'?'اتلغى حفظ الملف':'ماقدرتش أحفظ الملف هنا، افتحى التطبيق من المتصفح'}};
 load();
+</script>
+<script>
+(function(){
+ const q=id=>document.getElementById(id);
+ const row=q('installRow'),btn=q('install'),tip=q('iosTip');
+ if(!row||!btn)return;
+ const isStandalone=()=>{try{if(matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches)return true}catch(e){}return navigator.standalone===true};
+ const isIOS=()=>(/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1));
+ let deferred=null;
+ const hide=()=>{row.hidden=true};
+ const show=()=>{if(!isStandalone())row.hidden=false};
+ if(isStandalone())hide(); else if(isIOS())show();
+ addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;show()});
+ addEventListener('appinstalled',()=>{deferred=null;hide()});
+ const openTip=()=>{tip.hidden=false;const b=q('iosTipOk');if(b)b.focus()};
+ const closeTip=()=>{tip.hidden=true};
+ const ok=q('iosTipOk');if(ok)ok.onclick=closeTip;
+ tip.addEventListener('click',e=>{if(e.target===tip)closeTip()});
+ addEventListener('keydown',e=>{if(e.key==='Escape'&&!tip.hidden)closeTip()});
+ btn.onclick=async()=>{
+  if(deferred){const p=deferred;deferred=null;try{await p.prompt();const c=await p.userChoice;if(c&&c.outcome==='accepted')hide();else hide()}catch(e){hide()}return}
+  if(isIOS())openTip();
+ };
+ // keep the browser/status-bar colour in step with the app's own day/night switch
+ const meta=document.querySelector('meta[name="theme-color"]');
+ const paint=()=>{if(meta)meta.setAttribute('content',document.documentElement.dataset.mode==='dark'?'#1e1b2e':'#ff99c8')};
+ try{new MutationObserver(paint).observe(document.documentElement,{attributes:true,attributeFilter:['data-mode']})}catch(e){}
+ paint();
+ if('serviceWorker' in navigator){
+  const reg=()=>navigator.serviceWorker.register('sw.js').catch(()=>{});
+  if(document.readyState==='complete')reg();else addEventListener('load',reg);
+ }
+})();
 </script>
 </body></html>
