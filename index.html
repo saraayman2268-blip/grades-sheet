@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>كشف متوسط الشهور</title>
+<meta name="claude:search" content="حاسبة درجات بالعربي للمعلمين. تسجل التقييمات وكشكول الحصة والواجب والمواظبة لستة عشر أسبوعا في أربعة شهور مع امتحاني الشهر الأول والثاني، وتحسب المتوسطات لكل طالب. شكلها كشف درجات مدرسي.">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#fffafd;--card:#fff;--ink:#35304a;--mute:#7a4a99;--line:#eadcf3;--head:#e8c0fc;--headink:#35304a;--sub:#eefaf4;--main:#7a4a99;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+:root[data-mode=dark]{color-scheme:dark;--bg:#1e1b2e;--card:#2a2640;--ink:#f7f3ff;--mute:#d0f4e0;--line:#4b4468;--head:#a8defa;--headink:#1e1b2e;--sub:#342f50;--main:#ff99c8}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px Cairo,Tahoma,sans-serif}
+main{max-width:640px;margin:auto;padding:14px}
+header{display:flex;justify-content:space-between;align-items:center;background:linear-gradient(135deg,#ff99c8,#fcf5bf 35%,#d0f4e0 60%,#a8defa 80%,#e8c0fc);border-radius:22px;padding:8px 18px;margin-bottom:14px;box-shadow:0 6px 18px #35304a40;border-bottom:4px solid #ff99c8}
+h1{margin:0;font:400 2.2rem Pacifico,cursive;color:#35304a}
+h2{font-size:1.1rem;margin:0 0 8px;color:var(--main)}
+section{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:10px;box-shadow:0 4px 16px #35304a1f}
+input,select,button{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px;min-width:0}
+input:focus,select:focus{outline:2px solid #c77dde}
+button{cursor:pointer;border:0;border-radius:999px;font-weight:800;color:#35304a;background:linear-gradient(135deg,#ff99c8,#e8c0fc)}
+button:disabled{opacity:.5}
+header button#mode{width:40px;height:40px;padding:0;flex:none;background:#fff}
+#del{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.row{display:flex;gap:8px;margin-bottom:10px}.row>*{flex:1}
+table{width:100%;border-collapse:collapse;table-layout:fixed;text-align:center;font-size:.85rem}
+th,td{border:1px solid var(--line);padding:3px}
+th{background:var(--head);color:var(--headink)}
+td input{width:100%;border:0;border-radius:6px;text-align:center;padding:7px 0}
+td b{color:var(--mute)}
+label{display:flex;justify-content:space-between;align-items:center;gap:8px}
+label input{width:80px}
+#out{overflow-x:auto}.sheet{white-space:nowrap}.sheet th,.sheet td{min-width:38px}.sheet input{min-width:44px}
+#st{color:var(--mute);margin:6px 0}
+#stages button{background:var(--card);color:var(--ink);border:2px solid var(--line)}
+#stages button.on{background:var(--head);color:var(--headink);border-color:var(--head)}
+th{font-weight:800;font-size:.82rem;line-height:1.3;border-width:2px;overflow:hidden}
+th,td{padding:3px 1px}
+table th,table td,table td input,table td b{font-family:Cairo,Tahoma,sans-serif;font-size:14px;font-weight:700;line-height:1.6;text-align:center;vertical-align:middle;font-variant-numeric:tabular-nums}
+table td{height:40px;padding:2px 1px}
+table th{font-size:12.5px;height:38px}
+table td input{display:block;height:34px;padding:0}
+table th:first-child,table td:first-child{width:34px}
+header{background:linear-gradient(135deg,#1f1b33,#3d355f);border:1px solid #ff99c855;border-bottom:4px solid #ff99c8;padding:6px 20px 10px}
+header h1{font:700 2.4rem/1.3 'Playfair Display',Georgia,serif;letter-spacing:1px;color:#fff;border:0;padding:0}
+header h1 span{font-size:3.4rem;font-weight:800;color:#ff99c8;margin-right:1px}
+header button#mode{display:flex;align-items:center;justify-content:center;width:42px;height:42px;background:#ffffff1f;border:1.5px solid #ffffff8c;color:#fcf5bf}
+#grade,#cls,#view{font-size:14px}
+#grade{flex:1.4}
+label[for],.row label{white-space:nowrap;font-size:14px;flex:none}
+#cnt{width:58px;text-align:center}
+table th{font-size:11.5px;letter-spacing:0}
+</style>
+</head>
+<body><main>
+<header><h1 dir="ltr"><span>G</span>rades</h1><button id="mode" type="button"></button></header>
+<p dir="ltr" style="text-align:center;margin:-4px 0 12px;font-weight:800;color:var(--mute);line-height:1.5">By: Sarah Ayman Mousa<br><span style="font-weight:600">English teacher</span></p>
+<div class="row" id="stages"><button type="button">المرحلة الابتدائية</button><button type="button">المرحلة الإعدادية</button></div>
+<div class="row"><select id="grade" aria-label="الصف الدراسي"></select><select id="cls" aria-label="الفصل"></select></div>
+<div class="row"><select id="view" aria-label="الصفحة"></select><label style="margin:0">عدد الطلاب <input id="cnt" type="number" min="1" max="80"></label></div>
+<div class="row"><button type="button" id="pdf">PDF كشف المتوسط (طباعة ومشاركة)</button></div>
+<div id="st" role="status">جارى تحميل درجاتك…</div>
+<section id="out"></section>
+
+</main>
+<script>
+const $=id=>document.getElementById(id),KEY='grades3',MAX=[5,5,10,5];
+const fresh=name=>({name,n:36,w:{},e:{},ab:{}});
+const wrap=o=>o.c?o:{c:[{name:'صف 1',n:o.n,w:o.w,e:o.e,ab:o.ab}],t:o.t};
+let D={c:[fresh('صف 1')],t:0},d=D.c[0],k0=0,v=0,ref=null,timer,busy=false,again=false,ready=false;
+const conf=()=>stage?{cols:[0,2,3],max:[10,0,20,10]}:{cols:[0,1,2,3],max:MAX};
+const eff=(k,x)=>{const y=stage?[x[0],'',x[2],x[3]]:x;return d.nx&&d.nx[k]?[y[0],y[1],'',y[3]]:y};
+const up=x=>Math.floor(x+.5+1e-9),show=x=>x===null?'':x;
+const num=x=>x==='غ'?0:+x;
+const row=(k,i)=>d.w[k+'-'+i]||['','','',''];
+const total=r=>r.every(x=>x==='')?null:r.reduce((a,x)=>a+num(x),0);
+function calc(i){
+ const rs=[];for(let k=0;k<16;k++){const r=eff(k,row(k,i));if(total(r)!==null&&!(d.nx&&d.nx[k]))rs.push({k,r})}
+ const it=(stage?[0,2,3]:[1,0,2,3]).map(c=>{const l=c===2?rs.filter(o=>!(d.nx&&d.nx[o.k])):rs;return l.length?up(l.reduce((a,o)=>a+num(o.r[c]),0)/l.length):null});
+ const sum=it.every(x=>x!==null)?it.reduce((a,b)=>a+b,0):null,e=d.e[i]||['',''];
+ const ex=e[0]!==''&&e[1]!==''?(stage?num(e[0])+num(e[1]):up((num(e[0])+num(e[1]))/2)):null;
+ return {it,sum,ex,all:sum!==null&&ex!==null?sum+ex:null}}
+const el=(t,x)=>{const e=document.createElement(t);if(x!==undefined)e.textContent=x;return e};
+function input(value,max,set,label){
+ const i=el('input');i.type='text';i.inputMode='decimal';i.value=value;i.disabled=!ready;i.setAttribute('aria-label',label);
+ i.onfocus=()=>i.select();
+ i.oninput=()=>{let x=i.value.trim().replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c)).replace('٫','.');
+  if(x!==''&&x!=='غ'){const n=+x;if(isNaN(n)||n<0||n>max){i.value='';x='';$('st').textContent='اكتبى من 0 إلى '+max+' أو غ'}}
+  set(x);save()};
+ return i}
+const td=x=>{const c=el('td');c.append(x instanceof Node?x:String(x));return c};
+function label(c){
+ const g=(c.grade||'').split(' ');if(g.length<3)return c.name;
+ const n=['الأول','الثانى','الثالث','الرابع','الخامس','السادس'].indexOf(g[1])+1;
+ return n+(c.sec?'/'+c.sec:'')+' '+(g[2]==='الابتدائى'?'ابتدائى':'إعدادى')}
+const grades=[[['الأول','الثانى','الثالث','الرابع','الخامس','السادس'],'الابتدائى'],[['الأول','الثانى','الثالث'],'الإعدادى']];
+let stage=0;try{stage=+localStorage.getItem('stage')===1?1:0}catch(e){}
+const stageOf=c=>c.grade?(c.grade.includes('الإعدادى')?1:0):(c.stage||0);
+const gname=n=>'الصف '+grades[stage][0][n]+' '+grades[stage][1];
+const has=c=>[...Object.values(c.w),...Object.values(c.e),...Object.values(c.ab)].flat().some(x=>x!=='');
+let gi=0;try{gi=+localStorage.getItem('gi')||0}catch(e){}
+const make=(grade,sec)=>({...fresh(grade+' / '+sec),grade,sec:String(sec)});
+function classes(){
+ if(!grades[stage][0][gi])gi=0;
+ const g=gname(gi),all=()=>D.c.map((c,i)=>i).filter(i=>D.c[i].grade===g);
+ for(let n=1;n<=6;n++)if(!all().some(i=>D.c[i].sec===String(n)))D.c.push(make(g,n));
+ const list=all().filter(i=>/^[1-6]$/.test(D.c[i].sec)||has(D.c[i])||D.c[i].extra);
+ if(!stage&&!gi)D.c.forEach((c,i)=>{if(!c.grade&&has(c))list.push(i)});
+ list.sort((x,y)=>(parseInt(D.c[x].sec)||99)-(parseInt(D.c[y].sec)||99));
+ if(!list.includes(k0))k0=list[0];d=D.c[k0];
+ $('grade').replaceChildren(...grades[stage][0].map((n,i)=>new Option('الصف '+n+' '+grades[stage][1],i,false,i===gi)));
+ $('grade').value=gi;
+ $('cls').replaceChildren(...list.map(i=>new Option(label(D.c[i]),i,false,i===k0)));
+ [...$('stages').children].forEach((b,i)=>{b.className=i===stage?'on':'';b.setAttribute('aria-pressed',i===stage)});
+ $('grade').disabled=$('cls').disabled=!ready}
+function render(){
+ classes();
+ const t=el('table');t.className='sheet';
+ const tr=(cells,h)=>{const r=el('tr');r.append(...cells.map(c=>{if(!h)return td(c);return el('th',c)}));t.append(r);return r};
+ const {cols,max}=conf(),names=['واجب','حصة','تقييم','مواظبة'],week=cols.reduce((x,c)=>x+max[c],0);
+ const examCells=(i,label)=>{const e=[...(d.e[i]||['',''])],ex=el('b',show(calc(i).ex)),all=el('b',show(calc(i).all));
+  const box=k=>input(e[k],15,n=>{e[k]=n;d.e[i]=e;const z=calc(i);ex.textContent=show(z.ex);all.textContent=show(z.all)},'اختبار طالب '+(i+1));
+  return {a:box(0),b:box(1),ex,all}};
+ if(v<16){
+  const off=!!(d.nx&&d.nx[v]);
+  tr(['م',...cols.map(c=>names[c]),'المجموع'],1);
+  tr(['',...cols.map(c=>off&&c===2?'—':max[c]),off?week-max[2]:week],1);
+  for(let i=0;i<d.n;i++){const r=[...row(v,i)],sum=el('b',show(total(eff(v,r))));
+   const inputs=cols.map(c=>{const x=input(r[c],max[c],n=>{r[c]=n;d.w[v+'-'+i]=r;sum.textContent=show(total(eff(v,r)))},'طالب '+(i+1));if(off&&c===2){x.disabled=true;x.value='—'}return x});
+   tr([i+1,...inputs,sum])}
+ }else if(v===17){
+  tr(['م','اختبار ١','اختبار ٢','المجموع','المتوسط'],1);tr(['',15,15,30,15],1);
+  for(let i=0;i<d.n;i++){const e=()=>d.e[i]||['',''],both=()=>e()[0]!==''&&e()[1]!=='',sum=el('b'),avg=el('b'),x=examCells(i);
+   const paint=()=>{const n=both()?num(e()[0])+num(e()[1]):null;sum.textContent=show(n);avg.textContent=show(n===null?null:up(n/2))};
+   [x.a,x.b].forEach(c=>{const old=c.oninput;c.oninput=()=>{old();paint()}});paint();
+   tr([i+1,x.a,x.b,sum,avg])}
+ }else{
+  t.style.tableLayout='auto';
+  const items=stage?['واجب','تقييم','مواظبة']:['حصة','واجب','تقييم','مواظبة'],tops=stage?[10,20,10]:[5,5,10,5],term=tops.reduce((a,b)=>a+b,0),et=stage?30:15;
+  tr(['م',...items,'المجموع','اختبار ١','اختبار ٢',stage?'مجموع الاختبارين':'متوسط الاختبارين','الإجمالى','غياب'],1);tr(['',...tops,term,15,15,et,term+et,''],1);
+  for(let i=0;i<d.n;i++){const c=calc(i),x=examCells(i);
+   tr([i+1,...c.it.map(show),show(c.sum),x.a,x.b,x.ex,x.all,input(d.ab[i]||'',200,n=>d.ab[i]=n,'غياب طالب '+(i+1))])}
+ }
+ $('out').replaceChildren(t);
+ if(v<16){const l=el('label',' أسبوع بدون تقييم (مش محسوب في المتوسط)'),c=el('input');c.type='checkbox';c.style.width='24px';c.checked=!!(d.nx&&d.nx[v]);c.disabled=!ready;
+  c.onchange=()=>{(d.nx=d.nx||{})[v]=c.checked;save();render()};l.prepend(c);l.style.justifyContent='flex-start';l.style.margin='0 0 8px';$('out').prepend(l)}$('cnt').value=d.n;$('cnt').disabled=!ready}
+function save(){
+ D.t=Date.now();let ok=true;
+ try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){ok=false}
+ $('st').textContent=ref?'جارى الحفظ…':ok?'اتحفظ على الموبايل ده بس':'لم يتم الحفظ';
+ clearTimeout(timer);timer=setTimeout(push,700)}
+async function push(){
+ if(!ref)return;if(busy){again=true;return}busy=true;
+ try{await ref.set({j:JSON.stringify(D)});$('st').textContent='تم الحفظ ✓'}
+ catch(e){$('st').textContent='تعذر الحفظ على حسابك، راجعى الإنترنت'}
+ busy=false;if(again){again=false;push()}}
+async function load(){
+ try{const l=JSON.parse(localStorage.getItem(KEY));if(l)D=wrap(l)}catch(e){}
+ render();
+ let msg='الحفظ على الموبايل ده بس';
+ try{await Promise.race([(async()=>{
+   const db=await window.claude.use('db'),user=await window.claude.use('user');
+   if(!db||!user)return;
+   const r=db.doc('data/users/'+await user.id()+'/main'),snap=await r.get();
+   if(snap.exists){const c=JSON.parse(snap.data().j);if(wrap(c).t>D.t)D=wrap(c)}
+   ref=r;msg='الحفظ التلقائى شغال ✓'})(),new Promise((a,b)=>setTimeout(b,10000))])}catch(e){}
+ ready=true;$('st').textContent=msg;render()}
+for(let k=0;k<16;k++)$('view').add(new Option('الأسبوع '+(k+1),k));
+$('view').add(new Option('اختبار ١ واختبار ٢',17));
+$('view').add(new Option('كشف المتوسط',16));
+$('view').onchange=e=>{v=+e.target.value;render()};
+$('cnt').onchange=e=>{d.n=Math.min(Math.max(+e.target.value||1,1),80);save();render()};
+$('cls').onchange=e=>{k0=+e.target.value;render()};
+const pick=(st,n)=>{stage=st;gi=n;k0=-1;try{localStorage.setItem('stage',st);localStorage.setItem('gi',n)}catch(e){}render()};
+[...$('stages').children].forEach((b,i)=>b.onclick=()=>pick(i,0));
+$('grade').onchange=e=>pick(stage,+e.target.value);
+function theme(m){document.documentElement.dataset.mode=m;$('mode').innerHTML='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">'+(m==='dark'?'<circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>':'<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" fill="currentColor"/>')+'</svg>';$('mode').setAttribute('aria-label',m==='dark'?'الوضع النهارى':'الوضع الليلى')}
+let mode=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';
+try{mode=localStorage.getItem('mode')||mode}catch(e){}
+theme(mode);
+$('mode').onclick=()=>{mode=mode==='dark'?'light':'dark';theme(mode);try{localStorage.setItem('mode',mode)}catch(e){}};
+function sheetRows(){
+ const items=stage?['واجب','تقييم','مواظبة']:['حصة','واجب','تقييم','مواظبة'];
+ const head=['م',...items,'المجموع','اختبار ١','اختبار ٢',stage?'مجموع':'متوسط','الإجمالى','غياب'];
+ const tops=stage?[10,20,10,40,15,15,30,70]:[5,5,10,5,25,15,15,15,40];
+ const rows=[];for(let i=0;i<d.n;i++){const c=calc(i),e=d.e[i]||['',''];rows.push([i+1,...c.it.map(show),show(c.sum),e[0],e[1],show(c.ex),show(c.all),d.ab[i]||''])}
+ return {head,tops:['',...tops,''],rows}}
+function pageImages(){
+ const {head,tops,rows}=sheetRows(),W=1240,H=1754,m=50,per=36,cw=(W-2*m)/head.length,rh=38,out=[];
+ for(let p=0;p<rows.length;p+=per){
+  const c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');
+  g.fillStyle='#fff';g.fillRect(0,0,W,H);g.textAlign='center';g.textBaseline='middle';g.direction='rtl';g.strokeStyle='#333';
+  const text=(t,x,y,size,bold)=>{g.fillStyle='#111';g.font=(bold?'700 ':'400 ')+size+'px Cairo,Tahoma,sans-serif';g.fillText(String(t),x,y)};
+  text('كشف المتوسط — '+label(d),W/2,70,38,true);
+  [head,tops,...rows.slice(p,p+per)].forEach((r,y)=>{const top=130+y*rh;if(y<2){g.fillStyle='#e8e4f5';g.fillRect(m,top,W-2*m,rh)}
+   r.forEach((v,k)=>{const x=W-m-(k+1)*cw;g.strokeRect(x,top,cw,rh);text(v,x+cw/2,top+rh/2,20,y<2)})});
+  g.direction='ltr';text('By: Sarah Ayman Mousa - English teacher',W/2,H-50,22,false);
+  out.push(c.toDataURL('image/jpeg',0.92))}
+ return out}
+function makePdf(urls){
+ const enc=new TextEncoder(),chunks=[],offs=[];let len=0;
+ const put=x=>{const b=typeof x==='string'?enc.encode(x):x;chunks.push(b);len+=b.length};
+ const obj=(n,body,stream)=>{offs[n]=len;put(n+' 0 obj\n'+body);if(stream){put('\nstream\n');put(stream);put('\nendstream')}put('\nendobj\n')};
+ put('%PDF-1.4\n');
+ obj(1,'<</Type/Catalog/Pages 2 0 R>>');
+ obj(2,'<</Type/Pages/Count '+urls.length+'/Kids['+urls.map((u,i)=>(3+i*3)+' 0 R').join(' ')+']>>');
+ urls.forEach((u,i)=>{const n=3+i*3,img=Uint8Array.from(atob(u.split(',')[1]),c=>c.charCodeAt(0)),draw='q 595 0 0 842 0 0 cm /I Do Q';
+  obj(n,'<</Type/Page/Parent 2 0 R/MediaBox[0 0 595 842]/Resources<</XObject<</I '+(n+2)+' 0 R>>>>/Contents '+(n+1)+' 0 R>>');
+  obj(n+1,'<</Length '+draw.length+'>>',draw);
+  obj(n+2,'<</Type/XObject/Subtype/Image/Width 1240/Height 1754/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length '+img.length+'>>',img)});
+ const count=3+urls.length*3,x=len;
+ put('xref\n0 '+count+'\n0000000000 65535 f \n');
+ for(let n=1;n<count;n++)put(String(offs[n]).padStart(10,'0')+' 00000 n \n');
+ put('trailer\n<</Size '+count+'/Root 1 0 R>>\nstartxref\n'+x+'\n%%EOF');
+ return new Blob(chunks,{type:'application/pdf'})}
+let downloads=null;
+(async()=>{try{downloads=await window.claude.use('downloads')}catch(e){}})();
+$('pdf').onclick=async()=>{
+ if(!ready)return;
+ const name='average-'+label(d).replace(/[^0-9]+/g,'-').replace(/^-|-$/g,'')+(stage?'-prep':'-primary')+'.pdf';
+ const blob=makePdf(pageImages());
+ try{const file=new File([blob],name,{type:'application/pdf'});
+  if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:name});return}}
+ catch(e){if(e.name==='AbortError')return}
+ try{if(downloads)await downloads.save({filename:name,data:blob});
+  else{const a=el('a');a.href=URL.createObjectURL(blob);a.download=name;a.click()}
+  $('st').textContent='ملف PDF جاهز'}
+ catch(e){$('st').textContent=e.code==='declined'?'اتلغى حفظ الملف':'ماقدرتش أحفظ الملف هنا، افتحى التطبيق من المتصفح'}};
+load();
+</script>
+</body></html>
