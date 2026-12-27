@@ -79,7 +79,7 @@ h1#app{display:block;width:max-content;margin:0 auto 12px;padding:0 28px;border-
 #installRow{margin-bottom:10px}
 #install{display:flex;flex:1;min-width:0;height:48px;align-items:center;justify-content:center;gap:6px;padding:0 8px;font-size:15px;white-space:nowrap}
 #install svg{flex:none}
-#share{display:flex;flex:1;min-width:0;height:48px;align-items:center;justify-content:center;gap:6px;padding:0 8px;font-size:15px;white-space:nowrap;background:var(--card);color:var(--main);border:2px solid #a8defa}
+#share{display:flex;flex:1;min-width:0;align-items:center;justify-content:center;gap:6px;padding:11px 8px;font-size:15px;
 #share svg{flex:none}
 #iosTip{position:fixed;inset:0;z-index:60;background:#35304a80;display:flex;align-items:flex-end;justify-content:center;padding:14px}
 #iosTip .tip{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:22px;padding:18px;max-width:420px;width:100%;box-shadow:0 12px 34px #35304a66}
@@ -289,7 +289,7 @@ load();
  tip.addEventListener('click',e=>{if(e.target===tip)closeTip()});
  addEventListener('keydown',e=>{if(e.key==='Escape'&&!tip.hidden)closeTip()});
  const setTip=(title,steps,note)=>{const t=q('iosTipTitle'),l=q('iosTipList'),n=q('iosTipNote');if(t)t.textContent=title;if(l)l.innerHTML=steps.map(s=>'<li>'+s+'</li>').join('');if(n)n.textContent=note||'';openTip()};
- const isInApp=/FBAN|FBAV|FB_IAB|Instagram|Line\/|WhatsApp|Snapchat|TikTok|Twitter/i.test(navigator.userAgent);
+ const isInApp=/FBAN|FBAV|FB_IAB|Instagram|Line\/|WhatsApp|Snapchat|TikTok|Twitter|; wv\)|GSA\//i.test(navigator.userAgent);
  btn.onclick=async()=>{
   if(deferred){const p=deferred;deferred=null;try{const c=await p.prompt();const u=await p.userChoice;if(u&&u.outcome==='accepted')hide()}catch(e){}return}
   if(isIOS()){setTip('تثبيت التطبيق على الآيفون',['دوسوا على زرار المشاركة في سفاري (المربع اللي فيه سهم لفوق).','اختاروا «إضافة إلى الشاشة الرئيسية».','دوسوا «إضافة».'],'بعد كده افتحوا التطبيق من أيقونة Grades على الشاشة الرئيسية، وهيفتح على طول من غير شريط المتصفح.');return}
