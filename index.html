@@ -103,6 +103,56 @@ table.sheet th:last-child,table.sheet td:last-child{width:54px}
 table.sheet td:nth-child(2) input{text-align:right;padding:0 4px;font-weight:600;font-size:12.5px}
 table.sheet.wide td:nth-child(2),table.sheet.wide th:nth-child(2){min-width:var(--namew,120px)}
 table.sheet.wide caption.band{text-align:right;padding-right:10px}
+
+/* --- desktop / laptop --- */
+@media (min-width:820px){
+ main{max-width:1060px;padding:18px 24px 46px}
+ header{padding:10px 22px 12px;border-radius:26px}
+ header #logo{width:92px;height:92px}
+ header .by{font-size:17px}
+ h1#app{font-size:3rem;padding:0 34px;margin-bottom:16px}
+ .row{gap:14px;margin-bottom:14px;align-items:center;justify-content:center}
+ #stages{gap:14px}
+ #stages button{font-size:17px;padding:12px 6px}
+ #grade{flex:0 0 340px}#cls{flex:0 0 240px}#view{flex:0 0 300px}
+ #grade,#cls,#view{font-size:16px;padding:11px 12px}
+ .row label{font-size:15px;flex:0 0 auto}
+ #cnt{width:78px;font-size:16px;padding:11px 6px}
+ .row #pdf{flex:0 0 460px;font-size:17px;padding:13px 22px;border-radius:10px}
+ #installRow{gap:14px}
+ #install,#share{flex:0 0 280px;height:54px;font-size:16px}
+ #wk label{font-size:15px}
+ section{padding:14px}
+ table.sheet{--namew:230px!important;table-layout:auto;width:auto;max-width:100%;margin:0 auto}
+ table.sheet th,table.sheet td{min-width:56px;padding:4px 6px}
+ table.sheet th:nth-child(2),table.sheet td:nth-child(2){min-width:var(--namew,230px)}
+ table.sheet th{font-size:14.5px;height:46px}
+ table.sheet td{height:48px}
+ table.sheet th,table.sheet td,table.sheet td input,table.sheet td b{font-size:16px}
+ table.sheet td input{height:40px;width:64px;min-width:64px;margin:0 auto}
+ table.sheet td:nth-child(2) input{width:100%;min-width:0}
+ table.sheet th:first-child,table.sheet td:first-child{width:46px;min-width:46px}
+ table.sheet th:last-child,table.sheet td:last-child{width:98px;min-width:98px}
+ table.sheet td:nth-child(2) input{font-size:15.5px;padding:0 10px}
+ table.sheet caption.band{font-size:16px;padding:10px 6px}
+ table.sheet.wide th{white-space:normal;line-height:1.25}
+ #out{width:fit-content;margin:0 auto;max-width:100%}
+ header{max-width:780px;margin:0 auto 16px}
+ #stages,.row,#st{max-width:740px;margin-left:auto;margin-right:auto}
+ #wk label{max-width:740px;margin:0 auto 14px!important}
+ #st{text-align:center}
+ table.sheet{--namew:210px!important}
+}
+/* --- student name: clearly writable / editable --- */
+table.sheet input.nm{border:1.5px dashed #93b6d1;border-radius:9px;background:#ffffffb3;padding:0 7px;font-size:12.5px;font-weight:700;color:var(--ink);text-align:right;cursor:text}
+table.sheet input.nm::placeholder{color:#8fa9bd;font-weight:600;font-size:11.5px;opacity:1}
+table.sheet input.nm:hover{border-color:#6f9ec2;background:#fff}
+table.sheet input.nm:focus{border:1.5px solid #c77dde;background:#fff;box-shadow:0 0 0 2px #c77dde4d;outline:0}
+table.sheet input.nm:not(:placeholder-shown){border-style:solid;border-color:#bcd6e8;background:#fff}
+:root[data-mode=dark] table.sheet input.nm{background:#ffffff12;border-color:#8f88b8;color:var(--ink)}
+:root[data-mode=dark] table.sheet input.nm::placeholder{color:#b6aed6}
+:root[data-mode=dark] table.sheet input.nm:focus{background:#ffffff1f;border-color:#ff99c8;box-shadow:0 0 0 2px #ff99c84d}
+:root[data-mode=dark] table.sheet input.nm:not(:placeholder-shown){background:#ffffff1a;border-color:#a49bd0}
 </style>
 </head>
 <body><main>
@@ -167,8 +217,9 @@ function input(value,max,set,label){
  return i}
 const td=x=>{const c=el('td');c.append(x instanceof Node?x:String(x));return c};
 function nameCell(i){
- const e=el('input');e.type='text';e.value=(d.nm&&d.nm[i])||'';e.disabled=!ready;e.setAttribute('aria-label','اسم الطالب '+(i+1));
+ const e=el('input');e.type='text';e.className='nm';e.value=(d.nm&&d.nm[i])||'';e.disabled=!ready;e.placeholder='اسم الطالب';e.setAttribute('aria-label','اسم الطالب '+(i+1));e.setAttribute('enterkeyhint','next');e.autocomplete='off';
  e.oninput=()=>{d.nm=d.nm||{};d.nm[i]=e.value;save()};
+ e.onfocus=()=>{try{e.select()}catch(_){}};
  return e}
 function label(c){
  const g=(c.grade||'').split(' ');if(g.length<3)return c.name;
