@@ -264,21 +264,22 @@ const setMx=(i,val)=>{const m=mxNow().slice();m[i]=val;D.mx=D.mx||{};D.mx[stage]
 const setEx=val=>{D.ex=D.ex||{};D.ex[stage]=val};
 const conf=()=>{const s=STAGE[stage];return {cols:s.weekCols,max:mxNow()}};
 const eff=(k,x)=>{const y=STAGE[stage].blankHour?[x[0],'',x[2],x[3]]:x;return d.nx&&d.nx[k]?[y[0],y[1],'',y[3]]:y};
-const up=x=>Math.floor(x+.5+1e-9),show=x=>x===null?'':x;
+const r2=x=>Math.round(x*100)/100,show=x=>x===null||x===undefined?'':typeof x==='number'?String(r2(x)):String(x);
 const num=x=>x==='غ'?0:+x;
+const normNum=s=>String(s).replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c)).replace(/[۰-۹]/g,c=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(c)).replace(/[٫،,]/g,'.').trim();
 const row=(k,i)=>d.w[k+'-'+i]||['','','',''];
-const total=r=>r.every(x=>x==='')?null:r.reduce((a,x)=>a+num(x),0);
+const total=r=>r.every(x=>x==='')?null:r2(r.reduce((a,x)=>a+num(x),0));
 function calc(i){
  const rs=[];for(let k=0;k<16;k++){const r=eff(k,row(k,i));if(total(r)!==null&&!(d.nx&&d.nx[k]))rs.push({k,r})}
- const it=STAGE[stage].avgCols.map(c=>{const l=c===2?rs.filter(o=>!(d.nx&&d.nx[o.k])):rs;return l.length?up(l.reduce((a,o)=>a+num(o.r[c]),0)/l.length):null});
- const sum=it.every(x=>x!==null)?it.reduce((a,b)=>a+b,0):null,e=d.e[i]||['',''];
- const ex=e[0]!==''&&e[1]!==''?(STAGE[stage].examSum?num(e[0])+num(e[1]):up((num(e[0])+num(e[1]))/2)):null;
- return {it,sum,ex,all:sum!==null&&ex!==null?sum+ex:null}}
+ const it=STAGE[stage].avgCols.map(c=>{const l=c===2?rs.filter(o=>!(d.nx&&d.nx[o.k])):rs;return l.length?r2(l.reduce((a,o)=>a+num(o.r[c]),0)/l.length):null});
+ const sum=it.every(x=>x!==null)?r2(it.reduce((a,b)=>a+b,0)):null,e=d.e[i]||['',''];
+ const ex=e[0]!==''&&e[1]!==''?(STAGE[stage].examSum?r2(num(e[0])+num(e[1])):r2((num(e[0])+num(e[1]))/2)):null;
+ return {it,sum,ex,all:sum!==null&&ex!==null?r2(sum+ex):null}}
 const el=(t,x)=>{const e=document.createElement(t);if(x!==undefined)e.textContent=x;return e};
 function input(value,max,set,label){
  const i=el('input');i.type='text';i.inputMode='decimal';i.value=value;i.className=(value!==''&&value!=='غ'&&+value>max)?'over':'';i.disabled=!ready;i.setAttribute('aria-label',label);
  i.onfocus=()=>i.select();
- i.oninput=()=>{let x=i.value.trim().replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c)).replace('٫','.');
+ i.oninput=()=>{let x=normNum(i.value);
   if(x!==''&&x!=='غ'){const n=+x;if(isNaN(n)||n<0||n>max){i.value='';x='';$('st').textContent='اكتبى من 0 إلى '+max+' أو غ'}}
   i.className=(x!==''&&x!=='غ'&&+x>max)?'over':'';
   set(x);save()};
@@ -348,7 +349,7 @@ function render(){
   band('اختبار ١ واختبار ٢',6);
   tr(['م','اسم الطالب','اختبار ١','اختبار ٢','المجموع','المتوسط'],1);tr(['','',exPicker(),exPicker(),2*exNow(),etNow()],1);
   for(let i=0;i<d.n;i++){const e=()=>d.e[i]||['',''],both=()=>e()[0]!==''&&e()[1]!=='',sum=el('b'),avg=el('b'),x=examCells(i);
-   const paint=()=>{const n=both()?num(e()[0])+num(e()[1]):null;sum.textContent=show(n);avg.textContent=show(n===null?null:up(n/2))};
+   const paint=()=>{const n=both()?num(e()[0])+num(e()[1]):null;sum.textContent=show(n);avg.textContent=show(n===null?null:r2(n/2))};
    [x.a,x.b].forEach(c=>{const old=c.oninput;c.oninput=()=>{old();paint()}});paint();
    tr([i+1,nameCell(i),x.a,x.b,sum,avg])}
  }else{
