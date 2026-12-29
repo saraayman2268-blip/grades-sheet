@@ -409,6 +409,23 @@ table.sheet tr td.el input.over{background:#ffe9ec!important;color:#a3122b!impor
   #pick .pgrid{gap:10px;padding:14px}
   #pick .ptile{min-height:64px}
 }
+
+/* --- official average sheet: one colour, plain ruled paper --- */
+#out .official-wrap{background:#fff;border:1px solid #9aa7b4;border-radius:8px;padding:12px 10px 10px;overflow-x:auto;color:#111}
+.official-head{color:#111;margin:0 0 10px}
+.official-head .oline{text-align:right;font-size:12.5px;font-weight:700;line-height:1.75}
+.official-head .otitle{text-align:center;font-size:13px;font-weight:800;line-height:1.8;margin-top:8px}
+.official-head .oyear{text-align:center;font-size:12.5px;font-weight:700;margin-top:1px}
+table.sheet.official{--grid:#333;--stripe:#fff;background:#fff;margin:0 auto}
+table.sheet.official th,table.sheet.official td{border:1px solid #333!important;background:#fff!important;color:#111!important}
+table.sheet.official th{font-weight:800;font-size:11.5px;white-space:normal;line-height:1.25;padding:4px 2px}
+table.sheet.official td{font-size:12.5px}
+table.sheet.official td input{background:transparent!important;color:#111!important;border:0}
+table.sheet.official td b{color:#111!important}
+table.sheet.official th.el,table.sheet.official td.el{background:#fff!important;color:#111!important}
+table.sheet.official .den small{opacity:1;color:#444}
+table.sheet.official tr.maxrow td.lbl{color:#111;font-weight:800}
+@media (min-width:820px){table.sheet.official th{font-size:13px}table.sheet.official td{font-size:14px}}
 </style>
 </head>
 <body><main>
@@ -588,13 +605,33 @@ function classes(){
  try{localStorage.setItem('cls',k0);localStorage.setItem('gi',gi);localStorage.setItem('view',v)}catch(e){}
  $('grade').disabled=$('cls').disabled=!ready;
  try{paintPicks()}catch(e){}}
+
+/* --- the official average sheet: header copied from the form, year computed --- */
+const AR_NUM='٠١٢٣٤٥٦٧٨٩';
+const arNum=v=>String(v).replace(/[0-9]/g,c=>AR_NUM[+c]);
+function acYear(){const n=new Date(),y=n.getFullYear();return (n.getMonth()+1)>=9?y:y-1}
+function officialHead(){
+ const s=x=>String(x||'').trim();
+ const gov=s(prof.gov).replace(/^محافظة\s+/,'');
+ const adm=s(prof.admin).replace(/^(إدارة|ادارة|اداره)\s+/,'');
+ const sch=s(prof.school).replace(/^مدرسة\s+/,'');
+ const lines=[];
+ if(gov)lines.push('محافظة '+gov);
+ if(adm)lines.push('ادارة '+adm+' التعليمية');
+ if(sch)lines.push('مدرسة '+sch);
+ const gr=s(d&&d.grade)||(d?label(d):'');
+ const subj=s(prof.subject);
+ const title='كشف درجات ملف التقييم الفصل الدراسى الأول الصف '+gr+(subj?' ( '+subj+' )':'');
+ const y0=acYear();
+ return {lines:lines,title:title,year:'العام الدراسى '+arNum(y0)+' / '+arNum(y0+1)+' م'};
+}
 function render(){
  if(D.p&&D.p.name)prof=D.p;
  classes();
  if(!allPicked()){startCard();return}
  const t=el('table');t.className='sheet';
  const tr=(cells,h)=>{const r=el('tr');r.append(...cells.map(c=>{if(!h)return td(c);if(c instanceof Node&&c.tagName==='TH')return c;const e=el('th');if(c instanceof Node)e.append(c);else e.textContent=c;return e}));t.append(r);return r};
- let bandEl=null;
+ let bandEl=null,offHead=null;
  const band=txt=>{bandEl=el('caption',txt);bandEl.className='band'};
  const {cols,max}=conf(),names=['واجب','حصة','تقييم','مواظبة'],week=cols.reduce((x,c)=>x+max[c],0),paintMap={};
  const mxField=(cur,set,label,live)=>{let last=cur;const w=el('input');w.type='text';w.className='mx';w.inputMode='numeric';w.autocomplete='off';w.value=dig(cur);w.disabled=!ready;w.setAttribute('list','mxlist');w.setAttribute('enterkeyhint','done');w.setAttribute('aria-label',label);
@@ -635,8 +672,12 @@ function render(){
  }else{
   t.style.tableLayout='auto';t.style.setProperty('--namew','120px');t.classList.add('wide');
   const S=STAGE[stage],items=S.avgNames,tops=S.avgCols.map(c=>max[c]),term=tops.reduce((a,b)=>a+b,0),et=etNow();
-  band('كشف المتوسط — '+label(d),2+items.length+6);
-  tr(['م','اسم الطالب',...items.map((n,k)=>thEl('el e'+S.avgCols[k],chip(ELEM_KIND[S.avgCols[k]],n))),'المجموع',thEl('el ex',chip('ex','اختبار ١')),thEl('el ex',chip('ex','اختبار ٢')),thEl('el ex',chip('ex',S.examSum?'مجموع الاختبارين':'متوسط الاختبارين')),'الإجمالى','غياب'],1);
+  t.classList.add('official');
+  const oh=officialHead(),headEl=el('div');headEl.className='official-head';
+  oh.lines.forEach(ln=>{const d2=el('div',ln);d2.className='oline';headEl.append(d2)});
+  const oT=el('div',oh.title);oT.className='otitle';headEl.append(oT);
+  const oY=el('div',oh.year);oY.className='oyear';headEl.append(oY);offHead=headEl;
+  tr(['م','اسم الطالب',...items,'المجموع','اختبار ١','اختبار ٢',S.examSum?'مجموع الاختبارين':'متوسط الاختبارين','الإجمالى','غياب'],1);
   S.avgCols.forEach((c,k)=>{paintMap[2+k]='e'+c});[1,2,3].forEach(k=>{paintMap[2+items.length+k]='ex'});
   const mrow=el('tr');mrow.className='maxrow';
   const denCell=v=>{const s=el('span');s.className='den';s.append(el('small','من'),el('b',dig(v)));return td(s)};
@@ -648,7 +689,9 @@ function render(){
  }
  if(bandEl)t.insertBefore(bandEl,t.firstChild);
  Object.keys(paintMap).forEach(k=>{const idx=+k;[...t.rows].forEach(r=>{const c=r.cells[idx];if(c)c.classList.add('el',paintMap[k])})});
- $('out').replaceChildren(t);$('wk').replaceChildren();
+ if(offHead){const wrap=el('div');wrap.className='official-wrap';wrap.append(offHead,t);$('out').replaceChildren(wrap)}
+ else $('out').replaceChildren(t);
+ $('wk').replaceChildren();
  if(v<16){const l=el('label',' أسبوع بدون تقييم (مش محسوب في المتوسط)'),c=el('input');c.type='checkbox';c.style.width='24px';c.checked=!!(d.nx&&d.nx[v]);c.disabled=!ready;
   c.onchange=()=>{(d.nx=d.nx||{})[v]=c.checked;save();render()};l.prepend(c);l.style.justifyContent='flex-start';l.style.margin='0';$('wk').replaceChildren(l)}const hint=$('mxhint');
  if(v<16){hint.hidden=false;hint.textContent='درجة كل عمود من الرقم اللي فوق — اكتبوا الرقم اللي عايزينه (من '+dig(1)+' لـ '+dig(MX_LIMIT)+')'}
@@ -715,32 +758,27 @@ function pageImages(){
   const c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');
   g.fillStyle='#fff';g.fillRect(0,0,W,H);g.textAlign='center';g.textBaseline='middle';g.direction='rtl';g.strokeStyle='#333';
   const text=(t,x,y,size,bold,color)=>{g.fillStyle=color||'#111';g.font=(bold?'700 ':'400 ')+size+'px Cairo,Tahoma,sans-serif';g.fillText(String(t),x,y)};
-  const icon=(ic,x,y,s,ink)=>{const p=new Path2D(ICP[ic]||'');g.save();g.translate(x,y);g.scale(s/24,s/24);g.lineWidth=2.1;g.strokeStyle=ink;g.lineCap='round';g.lineJoin='round';g.stroke(p);g.restore()};
-  if(logo.complete&&logo.naturalWidth)g.drawImage(logo,m,16,150,150);
-  text('كشف المتوسط — '+label(d),W/2,95,38,true);
-  const meta=[prof.subject?'المادة: '+prof.subject:'',prof.school?'المدرسة: '+prof.school:'',prof.gov?'المحافظة: '+prof.gov:'',prof.admin?'الإدارة: '+prof.admin:''].filter(Boolean);
-  if(meta.length){
-   const maxW=W-2*m-30;let line='',ly=143;
-   const flush=()=>{if(line){text(line,W/2,ly,19,false,'#1e1b2e');ly+=27;line=''}};
-   meta.forEach(part=>{const next=line?line+'   •   '+part:part;
-    g.font='400 19px Cairo,Tahoma,sans-serif';
-    if(line&&g.measureText(next).width>maxW){flush();line=part}else line=next});
-   flush();
-  }
+  const setFont=f=>{g.font='700 '+f+'px Cairo,Tahoma,sans-serif'};
+  const fitText=(t,cx,cy,maxW)=>{const str=String(t);const words=str.split(' ');
+   setFont(19);
+   if(g.measureText(str).width<=maxW){g.fillStyle='#111';g.fillText(str,cx,cy);return}
+   if(words.length>1){for(let f=16;f>9;f--){setFont(f);const a=words[0],b2=words.slice(1).join(' ');
+    if(g.measureText(a).width<=maxW&&g.measureText(b2).width<=maxW){g.fillStyle='#111';g.fillText(a,cx,cy-9);g.fillText(b2,cx,cy+10);return}}}
+   for(let f=18;f>7;f--){setFont(f);if(g.measureText(str).width<=maxW){g.fillStyle='#111';g.fillText(str,cx,cy);return}}
+   setFont(9);g.fillStyle='#111';g.fillText(str,cx,cy)};
+  const oh=officialHead();
+  g.textAlign='right';
+  oh.lines.forEach((ln,k)=>text(ln,W-m,64+k*32,23,true,'#111'));
+  g.textAlign='center';
+  text(oh.title,W/2,188,26,true,'#111');
+  text(oh.year,W/2,226,22,false,'#111');
   
-  [head,tops,...rows.slice(p,p+per)].forEach((r,y)=>{const top=190+y*rh;
+  [head,tops,...rows.slice(p,p+per)].forEach((r,y)=>{const top=258+y*rh;
    r.forEach((v,k)=>{const x=colX(k),w=wU[k]*unit,info=ELC[kinds[k]];
-    if(y===0){g.fillStyle=info?info.bg:'#e8e4f5';g.fillRect(x,top,w,rh)}
-    else if(y===1){g.fillStyle=info?info.tint:'#e8e4f5';g.fillRect(x,top,w,rh)}
     g.strokeRect(x,top,w,rh);
     if(k===1&&y>=2){g.textAlign='right';text(v,x+w-10,top+rh/2,16,false);g.textAlign='center';return}
-    if(y===0&&info){let fs=18,iw=fs*0.9,gap=4;g.font='700 '+fs+'px Cairo,Tahoma,sans-serif';
-     let tw=g.measureText(String(v)).width;const maxW=w-8;
-     while(fs>11&&(iw+gap+tw)>maxW){fs--;iw=fs*0.9;g.font='700 '+fs+'px Cairo,Tahoma,sans-serif';tw=g.measureText(String(v)).width}
-     const total=iw+gap+tw,sx=x+(w-total)/2;
-     icon(info.ic,sx+tw+gap,top+(rh-iw)/2,iw,info.ink);
-     g.fillStyle=info.ink;g.fillText(String(v),sx+tw/2,top+rh/2);return}
-    text(v,x+w/2,top+rh/2,k===1?17:20,y<2,(y===1&&info)?info.ink:'#111')})});
+    if(y===0){fitText(String(v),x+w/2,top+rh/2,w-6);return}
+    text(v,x+w/2,top+rh/2,k===1?17:20,y<2,'#111')})});
   out.push(c.toDataURL('image/jpeg',0.92))}
  return out}
 function makePdf(urls){
