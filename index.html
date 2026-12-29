@@ -1038,7 +1038,11 @@ $('pkX').onclick=closePick;
 $('pick').addEventListener('click',e=>{if(e.target===$('pick'))closePick()});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('pick').hidden)closePick()});
 
-const openMenu=()=>{const m=$('menu');if(!m)return;const mi=$('mInstall');if(mi)mi.hidden=$('installRow').hidden;
+const canInstall=()=>{const b=$('install');if(!b)return false;
+ if(b.style.display==='none')return false;
+ try{if(matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches)return false}catch(e){}
+ return true};
+const openMenu=()=>{const m=$('menu');if(!m)return;const mi=$('mInstall');if(mi)mi.hidden=!canInstall();
  m.hidden=false;$('menuBtn').setAttribute('aria-expanded','true');try{$('mClose').focus()}catch(e){}};
 const closeMenu=()=>{const m=$('menu');if(!m)return;m.hidden=true;$('menuBtn').setAttribute('aria-expanded','false')};
 $('menuBtn').onclick=openMenu;$('mClose').onclick=closeMenu;$('mscrim').onclick=closeMenu;
