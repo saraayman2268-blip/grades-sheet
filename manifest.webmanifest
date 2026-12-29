@@ -1,7 +1,7 @@
 {
   "id": "./",
-  "name": "Grades",
-  "short_name": "Grades",
+  "name": "كشف الدرجات",
+  "short_name": "كشف الدرجات",
   "description": "كشف متوسط الشهور — حاسبة درجات بالعربي للمعلمين",
   "lang": "ar",
   "dir": "rtl",
