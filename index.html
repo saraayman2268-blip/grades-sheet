@@ -41,6 +41,35 @@ label input{width:80px}
 #out{overflow-x:auto}.sheet{white-space:nowrap}.sheet th,.sheet td{min-width:38px}.sheet input{min-width:44px}
 #st{color:var(--mute);margin:6px 0}
 #out[hidden]{display:none!important}
+/* --- v36: the backup panel, centred like the other panels --- */
+#bk{position:fixed;inset:0;z-index:95;display:flex;align-items:center;justify-content:center;padding:14px}
+#bk[hidden]{display:none!important}
+.bkscrim{position:absolute;inset:0;background:#1f1b3373}
+.bkwrap{position:relative;width:100%;max-width:380px;max-height:86vh;overflow-y:auto;background:var(--card);color:var(--ink);
+  border:1px solid var(--line);border-radius:20px;box-shadow:0 16px 40px #1f1b3359;padding:14px}
+.bkhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.bkhead b{font-size:17px;font-weight:800}
+.bkx{width:34px;height:34px;padding:0;flex:none;border-radius:50%;background:var(--card);border:1.5px solid var(--line);
+  color:var(--ink);font-size:20px;line-height:1;font-weight:700}
+.bkbody{display:flex;flex-direction:column;gap:10px}
+.bkrow{display:flex;align-items:center;gap:10px;width:100%;min-height:54px;padding:0 12px;border-radius:14px;
+  background:var(--sub);color:var(--ink);border:1.5px solid var(--line);font-size:15px;font-weight:800;text-align:right}
+.bkrow[hidden]{display:none!important}
+.bkrow .bki{display:flex;flex:none;color:var(--main)}
+.bkrow .bkt{flex:1;min-width:0;text-align:right}
+.bkmsg{margin:2px 2px 0;font-size:13.5px;font-weight:700;line-height:1.85;color:var(--mute);text-align:right}
+.bkmsg:empty{display:none}
+.bkmsg.bad{color:#b3261e}
+:root[data-mode=dark] .bkmsg.bad{color:#ffa39c}
+.bksum{margin:0;padding:10px 12px;border-radius:13px;background:var(--sub);border:1.5px solid var(--line);
+  font-size:14px;font-weight:800;line-height:1.9;text-align:right}
+.bksum[hidden]{display:none!important}
+.bkact{display:flex;gap:10px}
+.bkact[hidden]{display:none!important}
+.bkact button{flex:1;padding:13px 8px;font-size:15px;border-radius:14px;font-weight:800}
+#bkOk{background:linear-gradient(135deg,#ff99c8,#e8c0fc);color:#1f1b33;border:0}
+.bkno{background:var(--card);color:var(--ink);border:2px solid var(--line)}
+
 #stages button{background:var(--card);color:var(--ink);border:2px solid var(--line)}
 #stages button.on{background:var(--head);color:var(--headink);border-color:var(--head)}
 th{font-weight:800;font-size:.82rem;line-height:1.3;border-width:2px;overflow:hidden}
@@ -553,10 +582,27 @@ header button#menuBtn{display:flex;align-items:center;justify-content:center;wid
   <div class="mbody">
    <div class="mrow"><span class="mi"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></span><span class="mt">الوضع الليلى</span><button type="button" id="modeSw" class="sw" role="switch" aria-checked="false" aria-label="الوضع الليلى"><i></i></button></div>
    <button type="button" class="mrow" id="mHelp"><span class="mi"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 1 1 3.4 2.3c-.7.3-1 .9-1 1.6v.3"/><path d="M12 16.6h.01"/></svg></span><span class="mt">كيفية الاستخدام</span></button>
-   <button type="button" class="mrow" id="mInstall"><span class="mi"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v11"/><path d="M7.5 10.5 12 15l4.5-4.5"/><path d="M4.5 17.5v1.5a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-1.5"/></svg></span><span class="mt">ثبت التطبيق</span></button>
+   <button type="button" class="mrow" id="mBk"><span class="mi"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 15.6V19a1.4 1.4 0 0 0 1.4 1.4h13.2A1.4 1.4 0 0 0 20 19v-3.4"/><path d="M12 3.8v9.6"/><path d="M8.2 9.6 12 13.4l3.8-3.8"/></svg></span><span class="mt">نسخة احتياطية</span></button>
+    <button type="button" class="mrow" id="mInstall"><span class="mi"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v11"/><path d="M7.5 10.5 12 15l4.5-4.5"/><path d="M4.5 17.5v1.5a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-1.5"/></svg></span><span class="mt">ثبت التطبيق</span></button>
    <button type="button" class="mrow" id="mShare"><span class="mi"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="19" r="2.6"/><path d="M8.4 10.7 15.6 6.4M8.4 13.3l7.2 4.3"/></svg></span><span class="mt">شارك التطبيق</span></button>
   </div>
  </aside>
+</div>
+
+<div id="bk" hidden>
+ <div class="bkscrim"></div>
+ <div class="bkwrap" role="dialog" aria-modal="true" aria-labelledby="bkTitle">
+  <div class="bkhead"><b id="bkTitle">نسخة احتياطية</b><button type="button" class="bkx" id="bkX" aria-label="إغلاق">×</button></div>
+  <div class="bkbody">
+   <button type="button" class="bkrow" id="bkDown"><span class="bki"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 15.6V19a1.4 1.4 0 0 0 1.4 1.4h13.2A1.4 1.4 0 0 0 20 19v-3.4"/><path d="M12 3.8v9.6"/><path d="M8.2 9.6 12 13.4l3.8-3.8"/></svg></span><span class="bkt">نزّل نسخة من الدرجات</span></button>
+   <button type="button" class="bkrow" id="bkShare" hidden><span class="bki"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="17.6" cy="5.6" r="2.4"/><circle cx="6.4" cy="12" r="2.4"/><circle cx="17.6" cy="18.4" r="2.4"/><path d="M8.6 10.9 15.4 6.7M8.6 13.1l6.8 4.2"/></svg></span><span class="bkt">مشاركة الملف</span></button>
+   <button type="button" class="bkrow" id="bkUp"><span class="bki"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 15.6V19a1.4 1.4 0 0 0 1.4 1.4h13.2A1.4 1.4 0 0 0 20 19v-3.4"/><path d="M12 13.4V3.8"/><path d="M8.2 7.6 12 3.8l3.8 3.8"/></svg></span><span class="bkt">رجّع نسخة</span></button>
+   <p class="bkmsg" id="bkMsg" role="status"></p>
+   <p class="bksum" id="bkSum" hidden></p>
+   <div class="bkact" id="bkAct" hidden><button type="button" id="bkOk">رجّع النسخة</button><button type="button" id="bkNo" class="bkno">إلغاء</button></div>
+   <input type="file" id="bkFile" accept=".json,application/json" hidden>
+  </div>
+ </div>
 </div>
 <div id="pick" hidden>
  <div class="pwrap" role="dialog" aria-modal="true" aria-labelledby="pkTitle">
@@ -832,7 +878,7 @@ function save(){
 async function push(){
  if(!ref)return;if(busy){again=true;return}busy=true;
  try{await ref.set({j:JSON.stringify(D)});$('st').textContent='تم الحفظ ✓'}
- catch(e){$('st').textContent='تعذر الحفظ على حسابك، راجعى الإنترنت'}
+ catch(e){$('st').textContent='تعذر الحفظ على حسابك، راجع الإنترنت'}
  busy=false;if(again){again=false;push()}}
 async function load(){
  try{const w=wrap(JSON.parse(localStorage.getItem(KEY)||'null'));if(w)D=w}catch(e){}
@@ -959,7 +1005,7 @@ $('pdf').onclick=async()=>{
  try{if(downloads)await downloads.save({filename:name,data:blob});
   else{const a=el('a');a.href=URL.createObjectURL(blob);a.download=name;a.click()}
   $('st').textContent='ملف PDF جاهز'}
- catch(e){$('st').textContent=e.code==='declined'?'اتلغى حفظ الملف':'ماقدرتش أحفظ الملف هنا، افتحى التطبيق من المتصفح'}};
+ catch(e){$('st').textContent=e.code==='declined'?'اتلغى حفظ الملف':'ماقدرتش أحفظ الملف هنا، افتح التطبيق من المتصفح'}};
 
 /* ---------- v23: tappable icon pickers ---------- */
 const PICKS={s:{title:'اختر المرحلة'},g:{title:'اختر الصف',sel:'grade'},c:{title:'اختر الفصل',sel:'cls'},w:{title:'اختر الأسبوع',sel:'view'}};
@@ -1040,6 +1086,80 @@ $('menuBtn').onclick=openMenu;$('mClose').onclick=closeMenu;$('mscrim').onclick=
 $('mHelp').onclick=()=>{closeMenu();$('help').click()};
 $('mInstall').onclick=()=>{closeMenu();$('install').click()};
 $('mShare').onclick=()=>{closeMenu();$('share').click()};
+/* ---------- v36: backup and restore ---------- */
+const APP_KEYS=['grades3','stage','gi','cls','view','mode'];
+const bkPad=n=>String(n).padStart(2,'0');
+const bkDate=()=>{const t=new Date();return t.getFullYear()+'-'+bkPad(t.getMonth()+1)+'-'+bkPad(t.getDate())};
+const bkName=()=>'grades-backup-'+bkDate()+'.json';
+const bkAll=()=>{const o={};try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);o[k]=localStorage.getItem(k)}}catch(e){}return o};
+function bkMake(){
+ const data=bkAll();let classes=0,students=0;
+ try{const g=JSON.parse(data.grades3||'null');if(g&&Array.isArray(g.c)){classes=g.c.length;
+  g.c.forEach(c=>{students+=(c&&+c.n)||0})}}catch(e){}
+ return {app:'grades',kind:'grades-backup',v:1,date:bkDate(),savedAt:new Date().toISOString(),
+  counts:{classes:classes,students:students},data:data}}
+const bkBlob=()=>new Blob([JSON.stringify(bkMake(),null,1)],{type:'application/json'});
+const bkFile=()=>new File([bkBlob()],bkName(),{type:'application/json'});
+function bkSay(t,bad){const m=$('bkMsg');if(!m)return;m.textContent=t;m.classList.toggle('bad',!!bad)}
+function bkReset(){bkPending=null;bkSay('');const a=$('bkAct');if(a)a.hidden=true;const u=$('bkSum');if(u)u.hidden=true}
+function bkOpen(){const b=$('bk');if(!b)return;bkReset();
+ const sh=$('bkShare');if(sh){let ok=false;try{ok=!!(navigator.canShare&&navigator.canShare({files:[bkFile()]}))}catch(e){}sh.hidden=!ok}
+ b.hidden=false;try{$('bkX').focus()}catch(e){}}
+function bkClose(){const b=$('bk');if(!b)return;b.hidden=true;const f=$('bkFile');if(f)try{f.value=''}catch(e){}bkReset()}
+function bkDownload(){
+ const url=URL.createObjectURL(bkBlob());
+ const a=document.createElement('a');a.href=url;a.download=bkName();a.rel='noopener';
+ document.body.appendChild(a);a.click();a.remove();
+ setTimeout(()=>{try{URL.revokeObjectURL(url)}catch(e){}},6000);
+ bkSay('نزّلنا الملف '+bkName()+'. هتلاقيه فى التنزيلات، احفظيه فى مكان أمين.');
+}
+async function bkShareNow(){try{await navigator.share({files:[bkFile()],title:'نسخة درجات'})}
+ catch(e){if(!e||e.name!=='AbortError')bkSay('المشاركة مش شغالة على الجهاز ده، جرّب زر التنزيل.',1)}}
+function bkCheck(text){
+ let o=null;try{o=JSON.parse(text)}catch(e){return null}
+ if(!o||typeof o!=='object'||o.app!=='grades'||!o.data||typeof o.data!=='object')return null;
+ const raw=o.data.grades3;if(typeof raw!=='string')return null;
+ let g=null;try{g=JSON.parse(raw)}catch(e){return null}
+ if(!g||!Array.isArray(g.c)||!g.c.length)return null;
+ let classes=g.c.length,students=0;g.c.forEach(c=>{students+=(c&&+c.n)||0});
+ return {o:o,classes:classes,students:students,date:typeof o.date==='string'?o.date:''}}
+let bkPending=null;
+function bkRead(file){
+ bkPending=null;bkSay('');
+ const rd=new FileReader();
+ rd.onload=()=>{
+  const r=bkCheck(String(rd.result||''));
+  if(!r){bkSay('الملف ده مش نسخة احتياطية من التطبيق، أو فيه حاجة بايظة. مغيرناش أى حاجة.',1);
+   $('bkSum').hidden=true;$('bkAct').hidden=true;return}
+  bkPending=r;
+  $('bkSum').textContent='النسخة'+(r.date?' بتاريخ '+r.date:'')+' فيها '+r.classes+' فصل و '+r.students+' طالب. لو رجّعتها، اللى على الموبايل دلوقتى هيتستبدل بيها.';
+  $('bkSum').hidden=false;$('bkAct').hidden=false;
+  bkSay('راجع الكلام اللي فوق، ولو مظبوط دوس «رجّع النسخة».')};
+ rd.onerror=()=>bkSay('مقدرناش نقرا الملف. جرّب تاني.',1);
+ rd.readAsText(file)}
+function bkRestore(o){
+ const data=o&&o.data;if(!data)return false;
+ try{Object.keys(data).forEach(k=>{if(typeof data[k]==='string')localStorage.setItem(k,data[k])});
+  APP_KEYS.forEach(k=>{if(!(k in data))try{localStorage.removeItem(k)}catch(e){}});
+  return true}catch(e){return false}}
+function bkApply(){
+ if(!bkPending)return;
+ if(!bkRestore(bkPending.o)){bkSay('مقدرناش نرجّع النسخة. مغيرناش أى حاجة.',1);return}
+ $('bkAct').hidden=true;
+ $('bkSum').textContent='تم رجوع النسخة ✓ هنعيد تحميل التطبيق عشان تشوف الدرجات.';
+ bkSay('');
+ setTimeout(()=>{try{location.reload()}catch(e){}},450)}
+$('mBk').onclick=()=>{closeMenu();bkOpen()};
+$('bkX').onclick=bkClose;
+$('bkDown').onclick=bkDownload;
+if($('bkShare'))$('bkShare').onclick=bkShareNow;
+$('bkUp').onclick=()=>$('bkFile').click();
+$('bkFile').onchange=e=>{const f=e.target.files&&e.target.files[0];if(f)bkRead(f)};
+$('bkOk').onclick=bkApply;
+$('bkNo').onclick=bkClose;
+$('bk').addEventListener('click',e=>{if(e.target===$('bk')||e.target.classList.contains('bkscrim'))bkClose()});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('bk').hidden)bkClose()});
+
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('menu').hidden)closeMenu()});
 $('pkS').onclick=()=>openPick('s');
 load();
