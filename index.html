@@ -411,7 +411,8 @@ table.sheet tr td.el input.over{background:#ffe9ec!important;color:#a3122b!impor
 }
 
 /* --- official average sheet: one colour, plain ruled paper --- */
-#out .official-wrap{background:#fff;border:1px solid #9aa7b4;border-radius:8px;padding:12px 10px 10px;overflow-x:auto;color:#111}
+#out .official-wrap{background:#fff;border:1px solid #9aa7b4;border-radius:8px;padding:12px 10px 10px;overflow:visible;color:#111}
+#out .official-scroll{overflow-x:auto;overflow-y:hidden}
 .official-head{color:#111;margin:0 0 10px}
 .official-head .oline{text-align:right;font-size:12.5px;font-weight:700;line-height:1.75}
 .official-head .otitle{text-align:center;font-size:13px;font-weight:800;line-height:1.8;margin-top:8px}
@@ -426,6 +427,26 @@ table.sheet.official th.el,table.sheet.official td.el{background:#fff!important;
 table.sheet.official .den small{opacity:1;color:#444}
 table.sheet.official tr.maxrow td.lbl{color:#111;font-weight:800}
 @media (min-width:820px){table.sheet.official th{font-size:13px}table.sheet.official td{font-size:14px}}
+
+/* --- phone: the average sheet keeps its size and scrolls sideways in its own card,
+       with a visible scrollbar, so every column is reachable and nothing is cut off --- */
+@media (max-width:560px){
+ #out .official-wrap{padding:8px 6px 4px}
+ #out .official-scroll{scrollbar-width:thin;scrollbar-color:#9aa7b4 #ececec}
+ #out .official-scroll::-webkit-scrollbar{height:8px}
+ #out .official-scroll::-webkit-scrollbar-track{background:#ececec;border-radius:4px}
+ #out .official-scroll::-webkit-scrollbar-thumb{background:#9aa7b4;border-radius:4px}
+ #out table.sheet.official{table-layout:auto;width:max-content;min-width:0;margin:0}
+ #out table.sheet.official th,#out table.sheet.official td{min-width:0!important;padding:3px 2px!important}
+ #out table.sheet.official th{font-size:10px!important;white-space:normal;line-height:1.2}
+ #out table.sheet.official td{font-size:11px!important;height:34px}
+ #out table.sheet.official td input{font-size:11px!important;width:100%!important;min-width:0!important;height:26px!important;padding:0 2px!important}
+ #out table.sheet.official td:nth-child(2) input{font-size:11px!important;padding:0 3px!important}
+ #out table.sheet.official th:first-child,#out table.sheet.official td:first-child{width:16px}
+ #out table.sheet.official th:nth-child(2),#out table.sheet.official td:nth-child(2){width:100px}
+ #out table.sheet.official th:nth-child(n+3),#out table.sheet.official td:nth-child(n+3){width:40px}
+ #out table.sheet.official .den small{font-size:8px}
+}
 </style>
 </head>
 <body><main>
@@ -689,7 +710,7 @@ function render(){
  }
  if(bandEl)t.insertBefore(bandEl,t.firstChild);
  Object.keys(paintMap).forEach(k=>{const idx=+k;[...t.rows].forEach(r=>{const c=r.cells[idx];if(c)c.classList.add('el',paintMap[k])})});
- if(offHead){const wrap=el('div');wrap.className='official-wrap';wrap.append(offHead,t);$('out').replaceChildren(wrap)}
+ if(offHead){const wrap=el('div');wrap.className='official-wrap';const sc=el('div');sc.className='official-scroll';sc.append(t);wrap.append(offHead,sc);$('out').replaceChildren(wrap)}
  else $('out').replaceChildren(t);
  $('wk').replaceChildren();
  if(v<16){const l=el('label',' أسبوع بدون تقييم (مش محسوب في المتوسط)'),c=el('input');c.type='checkbox';c.style.width='24px';c.checked=!!(d.nx&&d.nx[v]);c.disabled=!ready;
