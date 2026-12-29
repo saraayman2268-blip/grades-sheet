@@ -549,6 +549,7 @@ header button#menuBtn{display:flex;align-items:center;justify-content:center;wid
 .mrow .mi{display:flex;flex:none;color:var(--main)}
 .mrow .mt{flex:1;min-width:0;text-align:right}
 .mrow[hidden]{display:none!important}
+a.mrow{text-decoration:none;box-sizing:border-box}
 .sw{flex:none;width:52px;height:30px;padding:0;border-radius:999px;background:#c9d3e0;border:1.5px solid var(--line);
   position:relative;box-shadow:none}
 .sw i{position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:left .15s}
@@ -563,25 +564,71 @@ header button#menuBtn{display:flex;align-items:center;justify-content:center;wid
 /* --- v42: month exams and the average sheet as their own tiles, print under the sheet --- */
 #exrow{gap:8px}
 #exrow>.pick{flex:1 1 0;min-width:0}
-.pdfrow{display:flex;justify-content:center}
-.pdfmini{display:inline-flex;align-items:center;gap:7px;margin:12px auto 4px;padding:9px 15px;
-  border:1.5px solid var(--line);border-radius:12px;background:var(--sub);color:var(--ink);
-  font:inherit;font-size:13.5px;font-weight:800;cursor:pointer}
-.pdfmini svg{width:17px;height:17px;flex:none}
+/* v43: the save-PDF action sits above the paper, outside it, so it is seen at once */
+.pdfrow{display:flex;justify-content:center;margin:0 0 12px}
+.pdfmini{display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  width:100%;max-width:340px;padding:12px 18px;border:0;border-radius:999px;
+  background:linear-gradient(135deg,#ff99c8,#e8c0fc);color:#35304a;
+  font:inherit;font-size:15px;font-weight:800;cursor:pointer;
+  box-shadow:0 6px 16px #35304a26}
+.pdfmini svg{width:19px;height:19px;flex:none}
 .pdfmini:active{transform:translateY(1px)}
 
-/* --- v42: the Android build, one tap from the top bar --- */
-#apk{display:inline-flex;align-items:center;gap:5px;height:34px;padding:0 11px;flex:none;
-  border-radius:17px;background:#ffffff40;border:1.5px solid #ffffffa8;color:#35304a;
-  font-size:11.5px;font-weight:800;line-height:1;text-decoration:none;white-space:nowrap;
-  -webkit-tap-highlight-color:transparent}
-#apk svg{width:15px;height:15px;flex:none}
-#apk:active{transform:translateY(1px)}
-@media (max-width:420px){#apk{padding:0;width:38px;justify-content:center}#apk span{display:none}}
+/* --- v43: one font system, a badge that fits, the sheet inside the phone, share --- */
+.sheet,.sheet th,.sheet td,.sheet caption,.sheet input,.sheet select{font-family:Cairo,Tahoma,sans-serif}
+.sheet th{font-weight:800;letter-spacing:0}
+.sheet td{font-weight:700}
+.sheet input.nm{font-weight:700}
+.official-head .obadge{--bd:74px;width:var(--bd);height:var(--bd);padding:0;overflow:hidden;
+  font-size:calc(var(--bd)*.2);border-width:calc(var(--bd)*.034);box-shadow:inset 0 0 0 1.5px #8e5a80}
+.official-head .obadge .obk{width:1.55em;height:1.05em;margin:0 0 .05em}
+.official-head .obadge .oname{font-size:.92em;line-height:.95}
+.official-head .obadge .osub{font-size:.33em;letter-spacing:.3px;margin-top:.08em}
+.official-head .obadge .orule{width:58%;margin:.12em 0 .09em}
+.official-head .obadge .orole{font-size:.29em;line-height:1}
+@media (max-width:560px){
+ .official-head .obadge{--bd:66px}
+ .official-head .olines{padding-left:76px;min-height:66px}
+ #out .official-scroll{overflow-x:visible}
+ #out table.sheet.official{width:100%!important;table-layout:fixed!important;min-width:0!important}
+ #out table.sheet.official th,#out table.sheet.official td{min-width:0!important;width:auto!important;padding:2px 0!important}
+ #out table.sheet.official th:first-child,#out table.sheet.official td:first-child{width:13px!important}
+ #out table.sheet.official th:nth-child(2),#out table.sheet.official td:nth-child(2){width:auto!important}
+ #out table.sheet.official th:nth-child(n+3),#out table.sheet.official td:nth-child(n+3){width:26px!important}
+ #out table.sheet.official th{font-size:6.8px!important;line-height:1.3;padding:3px 1px!important;white-space:nowrap;overflow:hidden;letter-spacing:0}
+ #out table.sheet.official td{height:27px!important}
+ #out table.sheet.official td input,#out table.sheet.official td input.nm{font-size:10px!important;height:23px!important;padding:0 1px!important}
+}
+@media (max-width:560px){
+ #out table.sheet:not(.official){width:100%!important;max-width:100%!important;table-layout:fixed!important}
+ #out table.sheet:not(.official) th:nth-child(2),#out table.sheet:not(.official) td:nth-child(2){width:45%!important}
+ #out table.sheet:not(.official) th:last-child,#out table.sheet:not(.official) td:last-child{width:14%!important}
+ #out table.sheet:not(.official) th:first-child,#out table.sheet:not(.official) td:first-child{width:20px!important}
+ #out table.sheet:not(.official) td input.nm{padding:0 3px!important}
+}
+/* short header words on the phone, the full words everywhere else */
+#out table.sheet.official th .lblS{display:none}
+@media (max-width:560px){
+ #out table.sheet.official th .lblL{display:none}
+ #out table.sheet.official th .lblS{display:inline}
+ #out table.sheet:not(.official) th{font-size:9.5px!important;height:44px!important;white-space:normal!important;overflow:visible!important;line-height:1.15;padding:3px 1px!important;text-overflow:clip}
+ #out table.sheet:not(.official) th .chip svg{width:11px;height:11px;margin-bottom:1px}
+}
+#v43toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);z-index:99;
+  background:#241f3d;color:#fff;font:700 13px Cairo,Tahoma,sans-serif;padding:10px 16px;
+  border-radius:14px;box-shadow:0 8px 24px #241f3d55;max-width:86vw;text-align:center;
+  opacity:0;pointer-events:none;transition:opacity .18s ease}
+#v43toast.on{opacity:1}
+@media (max-width:560px){
+ header{gap:5px;padding:8px 12px}
+ header #logo{width:64px;height:64px}
+ header .by{min-width:0;flex:1 1 auto;font-size:13px}
+ header .by small{font-size:11.5px}
+}
 </style>
 </head>
 <body><main>
-<header><img id="logo" alt="Sarah Ayman" width="76" height="76" style="flex:none"><div class="by">By Sarah Ayman Mousa<small class="role"><span>English Teacher</span><a class="fb" href="https://www.facebook.com/share/1EV2rX1Ybu/" target="_blank" rel="noopener" aria-label="Facebook page"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path fill="#1877F2" d="M12 2C6.48 2 2 6.48 2 12c0 4.99 3.66 9.13 8.44 9.88v-6.99H7.9v-2.89h2.54V9.85c0-2.51 1.49-3.9 3.77-3.9 1.09 0 2.24.2 2.24.2v2.46h-1.26c-1.24 0-1.63.77-1.63 1.56v1.87h2.78l-.44 2.89h-2.34v6.99C18.34 21.13 22 16.99 22 12c0-5.52-4.48-10-10-10z"/></svg></a></small></div><button id="mode" type="button" hidden></button><a id="apk" href="https://github.com/saraayman2268-blip/grades-sheet/releases/latest/download/grades-sheet.apk" target="_blank" rel="noopener" aria-label="نزّل التطبيق"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.4v10.2"/><path d="M7.8 9.8 12 14l4.2-4.2"/><path d="M5 17.6v1.4a1.8 1.8 0 0 0 1.8 1.8h10.4A1.8 1.8 0 0 0 19 19v-1.4"/></svg><span>نزّل التطبيق</span></a><button id="menuBtn" type="button" aria-label="القائمة" aria-haspopup="dialog" aria-expanded="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></header>
+<header><img id="logo" alt="Sarah Ayman" width="76" height="76" style="flex:none"><div class="by">By Sarah Ayman Mousa<small class="role"><span>English Teacher</span><a class="fb" href="https://www.facebook.com/share/1EV2rX1Ybu/" target="_blank" rel="noopener" aria-label="Facebook page"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path fill="#1877F2" d="M12 2C6.48 2 2 6.48 2 12c0 4.99 3.66 9.13 8.44 9.88v-6.99H7.9v-2.89h2.54V9.85c0-2.51 1.49-3.9 3.77-3.9 1.09 0 2.24.2 2.24.2v2.46h-1.26c-1.24 0-1.63.77-1.63 1.56v1.87h2.78l-.44 2.89h-2.34v6.99C18.34 21.13 22 16.99 22 12c0-5.52-4.48-10-10-10z"/></svg></a></small></div><button id="mode" type="button" hidden></button><button id="menuBtn" type="button" aria-label="القائمة" aria-haspopup="dialog" aria-expanded="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></header>
 <h1 id="app" dir="ltr"><span>G</span>rades</h1>
 <button type="button" id="prof" hidden></button>
 <div class="row"><button type="button" class="pick" id="pkS" aria-haspopup="dialog" aria-label="المرحلة: ابتدائى"><span class="pi"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.4 3.6 7.8 12 12.2l8.4-4.4z"/><path d="M3.6 12.2 12 16.6l8.4-4.4"/><path d="M3.6 16.6 12 21l8.4-4.4"/></svg></span><span class="pt"><span class="pl">اختر المرحلة</span><span class="pv">ابتدائى</span></span></button></div><div class="row" id="stages" hidden><button type="button">ابتدائى</button><button type="button">إعدادى</button><button type="button">ثانوى</button></div>
@@ -608,6 +655,7 @@ header button#menuBtn{display:flex;align-items:center;justify-content:center;wid
    <button type="button" class="mrow" id="mHelp"><span class="mi"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 1 1 3.4 2.3c-.7.3-1 .9-1 1.6v.3"/><path d="M12 16.6h.01"/></svg></span><span class="mt">كيفية الاستخدام</span></button>
    <button type="button" class="mrow" id="mBk"><span class="mi"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 15.6V19a1.4 1.4 0 0 0 1.4 1.4h13.2A1.4 1.4 0 0 0 20 19v-3.4"/><path d="M12 3.8v9.6"/><path d="M8.2 9.6 12 13.4l3.8-3.8"/></svg></span><span class="mt">نسخة احتياطية</span></button>
     <button type="button" class="mrow" id="mInstall"><span class="mi"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v11"/><path d="M7.5 10.5 12 15l4.5-4.5"/><path d="M4.5 17.5v1.5a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-1.5"/></svg></span><span class="mt">ثبت التطبيق</span></button>
+   <a class="mrow" id="mApk" href="https://github.com/saraayman2268-blip/grades-sheet/releases/latest/download/grades-sheet.apk" target="_blank" rel="noopener"><span class="mi"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v11"/><path d="M7.5 10.5 12 15l4.5-4.5"/><path d="M4.5 17.5v1.5a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-1.5"/></svg></span><span class="mt">نزّل التطبيق</span></a>
    <button type="button" class="mrow" id="mShare"><span class="mi"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="19" r="2.6"/><path d="M8.4 10.7 15.6 6.4M8.4 13.3l7.2 4.3"/></svg></span><span class="mt">شارك التطبيق</span></button>
   </div>
  </aside>
@@ -876,7 +924,9 @@ function render(){
   headEl.append(oT);
   const oS=el('div',oh.short);oS.className='oshort';headEl.append(oS);
   const oY=el('div',oh.year);oY.className='oyear';headEl.append(oY);offHead=headEl;
-  const hrow=tr(['م','اسم الطالب',...items,'المجموع','اختبار ١','اختبار ٢',S.examSum?'مجموع الاختبارين':'متوسط الاختبارين','الإجمالى','غياب'],1);hrow.className='tint';
+  const hth=x=>{const e2=el('th');e2.textContent=x;return e2};
+  const hth2=(L,S2)=>{const e2=el('th'),a2=el('span',L),b2=el('span',S2);a2.className='lblL';b2.className='lblS';e2.append(a2,b2);return e2};
+  const hrow=tr(['م','اسم الطالب',...items].map(hth).concat([hth2('المجموع','مجموع'),hth2('اختبار ١','اختبار ١'),hth2('اختبار ٢','اختبار ٢'),hth2(S.examSum?'مجموع الاختبارين':'متوسط الاختبارين',S.examSum?'مجموع':'متوسط'),hth2('الإجمالى','إجمالى'),hth2('غياب','غياب')]),1);hrow.className='tint';
   S.avgCols.forEach((c,k)=>{paintMap[2+k]='e'+c});[1,2,3].forEach(k=>{paintMap[2+items.length+k]='ex'});
   const mrow=el('tr');mrow.className='maxrow tint';
   mrow.append(td(''),td(''));[...tops,term,exNow(),exNow(),et,term+et].forEach(v=>mrow.append(td(el('b',dig(v)))));mrow.append(td(''));
@@ -895,7 +945,7 @@ function render(){
   pb.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.6v10.2"/><path d="M8 10.2 12 14.2l4-4"/><path d="M5.2 17.4v1.6a1.8 1.8 0 0 0 1.8 1.8h10a1.8 1.8 0 0 0 1.8-1.8v-1.6"/></svg><span>حفظ PDF</span>';
   pb.onclick=printNow;
   const prow=el('div');prow.className='pdfrow';prow.append(pb);
-  $('out').replaceChildren(wrap,prow)}
+  $('out').replaceChildren(prow,wrap)}
  else $('out').replaceChildren(t);
  $('wk').replaceChildren();
  if(isWk(v)){const l=el('label',' أسبوع بدون تقييم (مش محسوب في المتوسط)'),c=el('input');c.type='checkbox';c.style.width='24px';c.checked=!!(d.nx&&d.nx[v]);c.disabled=!ready;
@@ -959,7 +1009,7 @@ function sheetRows(){
  const NR=Math.max(36,d.n);for(let i=d.n;i<NR;i++){const r=[dig(i+1)];for(let k=1;k<head.length;k++)r.push('');rows.push(r)}
  return {head,kinds,tops:['','',...tops.map(v=>dig(v)),''],rows,short:'كشف المتوسط — '+(d?label(d):'')}}
 function pageImages(){
- const {head,kinds,tops,rows,short}=sheetRows(),W=1240,H=1754,m=50,per=36,rh=38,out=[];
+ const {head,kinds,tops,rows,short}=sheetRows(),W=1240,H=1754,m=50,per=36,rh=36,out=[];
  const wU=head.map((_,k)=>k===1?2.4:1),unit=(W-2*m)/wU.reduce((a,b)=>a+b,0);
  const colX=k=>{let x=W-m;for(let j=0;j<k;j++)x-=wU[j]*unit;return x-wU[k]*unit};
  for(let p=0;p<rows.length;p+=per){
@@ -993,17 +1043,17 @@ function pageImages(){
    g.strokeStyle='#d879ae';g.lineWidth=1.2;g.beginPath();g.moveTo(cx-r*0.40,cy+r*0.50);g.lineTo(cx+r*0.40,cy+r*0.50);g.stroke();
    g.fillStyle='#efeaf6';g.font='700 '+Math.round(r*0.145)+'px Cairo,Tahoma,sans-serif';g.fillText('English Teacher',cx,cy+r*0.64);
    g.restore();g.direction='rtl';g.textAlign='center';g.textBaseline='middle'};
-  badge(m+52,96,50);
+  badge(m+80,104,70);
   g.textAlign='right';
   oh.lines.forEach((ln,k)=>text(ln,W-m,64+k*26,21,true,'#111'));
   g.textAlign='center';
   const tp=(function(t){const k=t.indexOf(' الصف ');return k<0?[t]:[t.slice(0,k+1),t.slice(k+1)]})(oh.title);
   const fitTitle=(t,y,maxF)=>{let f=maxF;for(;f>11;f--){g.font='700 '+f+'px Cairo,Tahoma,sans-serif';if(g.measureText(String(t)).width<=W-2*m-40)break}
    g.fillStyle='#111';g.fillText(String(t),W/2,y)};
-  tp.forEach((t,k)=>fitTitle(t,158+k*27,20));
-  text(short,W/2,214,27,true,'#111');
-  text(oh.year,W/2,244,18,false,'#111');
-  const TOP=272;
+  tp.forEach((t,k)=>fitTitle(t,172+k*27,20));
+  text(short,W/2,236,27,true,'#111');
+  text(oh.year,W/2,264,18,false,'#111');
+  const TOP=292;
   [head,tops,...rows.slice(p,p+per)].forEach((r,y)=>{const top=TOP+y*rh;
    r.forEach((v,k)=>{const x=colX(k),w=wU[k]*unit;
     if(y<2){g.fillStyle='#e6e3f5';g.fillRect(x,top,w,rh)}
@@ -1029,6 +1079,38 @@ function makePdf(urls){
  for(let n=1;n<count;n++)put(String(offs[n]).padStart(10,'0')+' 00000 n \n');
  put('trailer\n<</Size '+count+'/Root 1 0 R>>\nstartxref\n'+x+'\n%%EOF');
  return new Blob(chunks,{type:'application/pdf'})}
+
+/* --- v43: every name fits its field, on screen and in the printed sheet --- */
+const V43FIT=(function(){
+ const c=document.createElement('canvas').getContext('2d');
+ const measure=(txt,font)=>{try{c.font=font;return c.measureText(txt).width}catch(e){return 0}};
+ function one(w){
+  if(!w||!w.clientWidth)return;
+  try{w.style.removeProperty('font-size')}catch(e){}
+  const txt=w.value||'';
+  if(!txt)return;
+  const cs=getComputedStyle(w);
+  const pad=(parseFloat(cs.paddingLeft)||0)+(parseFloat(cs.paddingRight)||0)+(parseFloat(cs.borderLeftWidth)||0)+(parseFloat(cs.borderRightWidth)||0);
+  const avail=w.clientWidth-pad;
+  if(avail<8)return;
+  const fam=cs.fontFamily||'Cairo,Tahoma,sans-serif';
+  const floor=w.closest('table.sheet.official')?7.5:8.5;
+  let f=parseFloat(cs.fontSize)||12;
+  const weight=cs.fontWeight||'400';
+  let guard=0;
+  while(f>floor&&measure(txt,weight+' '+f+'px '+fam)>avail&&guard++<24)f-=0.5;
+  try{w.style.setProperty('font-size',f+'px','important')}catch(e){w.style.fontSize=f+'px'}
+ }
+ function all(root){const r=(root&&root.querySelectorAll)?root:document;r.querySelectorAll('table.sheet input.nm').forEach(one)}
+ return {one:one,all:all,flush:function(){clearTimeout(all.t);all.t=setTimeout(function(){all()},60)}};
+})();
+document.addEventListener('input',function(e){const t=e.target;if(t&&t.classList&&t.classList.contains('nm'))V43FIT.one(t)},{passive:true});
+addEventListener('resize',function(){clearTimeout(V43FIT.rt);V43FIT.rt=setTimeout(function(){V43FIT.all()},180)},{passive:true});
+(function(){
+ const out=document.getElementById('out');
+ if(!out||!window.MutationObserver)return;
+ new MutationObserver(function(){V43FIT.flush()}).observe(out,{childList:true,subtree:true});
+})();
 let downloads=null;
 (async()=>{try{downloads=await window.claude.use('downloads')}catch(e){}})();
 async function printNow(){
@@ -1128,6 +1210,7 @@ $('menuBtn').onclick=openMenu;$('mClose').onclick=closeMenu;$('mscrim').onclick=
 $('mHelp').onclick=()=>{closeMenu();$('help').click()};
 $('mInstall').onclick=()=>{closeMenu();$('install').click()};
 $('mShare').onclick=()=>{closeMenu();$('share').click()};
+const mApkBtn=$('mApk');if(mApkBtn)mApkBtn.addEventListener('click',()=>closeMenu());
 /* ---------- v36: backup and restore ---------- */
 const APP_KEYS=['grades3','stage','gi','cls','view','mode'];
 const bkPad=n=>String(n).padStart(2,'0');
@@ -1284,17 +1367,39 @@ load();
 </script>
 <script>
 (function(){
- var btn=document.getElementById('share');
- if(!btn)return;
  var url='https://saraayman2268-blip.github.io/grades-sheet/';
- var msg='تطبيق Grades لحساب درجات الطالب. بتكتبوا درجات الحصة والواجب والتقييم والمواظبة، والتطبيق يطلع المجموع وكشف المتوسط ويطبعه PDF.\n'+url;
- btn.onclick=function(){
+ var msg='تطبيق Grades لحساب درجات الطالب. بتكتبوا درجات الحصة والواجب والتقييم والمواظبة، والتطبيق يطلع المجموع وكشف المتوسط ويطبعه PDF.';
+ var tip=null;
+ function toast(t){
+  if(!tip){tip=document.createElement('div');tip.id='v43toast';tip.setAttribute('role','status');document.body.appendChild(tip)}
+  tip.textContent=t;tip.classList.add('on');
+  clearTimeout(toast.t);toast.t=setTimeout(function(){tip.classList.remove('on')},2600);
+ }
+ function copy(){
+  return new Promise(function(res){
+   try{if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(url).then(function(){res(true)},function(){res(false)});return}}catch(e){}
+   try{var t=document.createElement('textarea');t.value=url;t.style.position='fixed';t.style.opacity='0';
+    document.body.appendChild(t);t.select();var ok=document.execCommand('copy');document.body.removeChild(t);res(!!ok)}catch(e){res(false)}
+  });
+ }
+ function share(){
   if(navigator.share){
-   navigator.share({title:'Grades',text:msg,url:url}).catch(function(e){if(e&&e.name==='AbortError')return;window.open('https://wa.me/?text='+encodeURIComponent(msg),'_blank')});
+   navigator.share({title:'Grades',text:msg,url:url}).catch(function(e){
+    if(e&&e.name==='AbortError')return;
+    copy().then(function(ok){
+     if(ok)toast('اللينك اتنسخ، ابعته لأي حد');
+     else window.open('https://wa.me/?text='+encodeURIComponent(msg+'\n'+url),'_blank');
+    });
+   });
    return;
   }
-  window.open('https://wa.me/?text='+encodeURIComponent(msg),'_blank');
- };
+  copy().then(function(ok){
+   if(ok)toast('اللينك اتنسخ، ابعته لأي حد');
+   else window.open('https://wa.me/?text='+encodeURIComponent(msg+'\n'+url),'_blank');
+  });
+ }
+ ['share'].forEach(function(id){var b=document.getElementById(id);if(b)b.onclick=share});
 })();
 </script>
 <script>
