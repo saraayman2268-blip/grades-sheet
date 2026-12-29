@@ -447,6 +447,24 @@ table.sheet.official tr.maxrow td.lbl{color:#111;font-weight:800}
  #out table.sheet.official th:nth-child(n+3),#out table.sheet.official td:nth-child(n+3){width:40px}
  #out table.sheet.official .den small{font-size:8px}
 }
+
+/* --- v29: her badge, the lavender header tint, thin grey rules --- */
+.official-head .obadge{width:78px;height:78px;border-radius:50%;margin:0 auto 8px;background:#241f3d;
+  border:2.5px solid #d879ae;box-shadow:inset 0 0 0 1.5px #8e5a80;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;padding:7px 4px 6px;box-sizing:border-box;overflow:hidden}
+.official-head .obadge .obk{width:30px;height:20px;display:block;margin:0 0 1px}
+.official-head .obadge .oname{font-family:Georgia,'DejaVu Serif',serif;font-style:italic;font-weight:700;
+  font-size:17px;line-height:1;color:#f2a2cb;margin:0}
+.official-head .obadge .osub{font-size:6.5px;font-weight:800;letter-spacing:.6px;color:#fff;margin-top:3px;line-height:1}
+.official-head .obadge .orule{width:56%;height:1px;background:#d879ae;margin:3px 0 2px}
+.official-head .obadge .orole{font-size:5.8px;font-weight:700;color:#efeaf6;line-height:1;letter-spacing:.2px}
+.official-head .oshort{text-align:center;font-size:15px;font-weight:800;line-height:1.7;margin-top:5px;color:#111}
+table.sheet.official th,table.sheet.official td{border-color:#8a8a9a!important}
+table.sheet.official tr.tint th,table.sheet.official tr.tint td{background:#e6e3f5!important;color:#111!important}
+table.sheet.official tr.tint td b{color:#111!important}
+table.sheet.official td{height:30px}
+table.sheet.official td input,table.sheet.official td input.nm{height:26px!important;padding:0 6px!important}
+table.sheet.official tr.blank td{height:30px}
 </style>
 </head>
 <body><main>
@@ -631,6 +649,11 @@ function classes(){
 const AR_NUM='٠١٢٣٤٥٦٧٨٩';
 const arNum=v=>String(v).replace(/[0-9]/g,c=>AR_NUM[+c]);
 function acYear(){const n=new Date(),y=n.getFullYear();return (n.getMonth()+1)>=9?y:y-1}
+const BADGE_SVG='<svg class="obk" viewBox="0 0 52 34" aria-hidden="true">'+
+ '<path d="M3 7c7-4 14-3 23 2v20c-9-5-16-6-23-2z" fill="#f6f1c4"/>'+
+ '<path d="M49 7c-7-4-14-3-23 2v20c9-5 16-6 23-2z" fill="#d9f0cf"/></svg>'+
+ '<div class="oname">Sarah</div><div class="osub">AYMAN MOUSA</div>'+
+ '<div class="orule"></div><div class="orole">English Teacher</div>';
 function officialHead(){
  const s=x=>String(x||'').trim();
  const gov=s(prof.gov).replace(/^محافظة\s+/,'');
@@ -643,8 +666,9 @@ function officialHead(){
  const gr=(s(d&&d.grade)||(d?label(d):'')).replace(/^الصف\s+/,'').trim();
  const subj=s(prof.subject);
  const title='كشف درجات ملف التقييم الفصل الدراسى الأول الصف '+gr+(subj?' ( '+subj+' )':'');
+ const short='كشف المتوسط — '+(d?label(d):'');
  const y0=acYear();
- return {lines:lines,title:title,year:'العام الدراسى '+arNum(y0)+' / '+arNum(y0+1)+' م'};
+ return {lines:lines,title:title,short:short,year:'العام الدراسى '+arNum(y0)+' / '+arNum(y0+1)+' م'};
 }
 function render(){
  if(D.p&&D.p.name)prof=D.p;
@@ -695,18 +719,20 @@ function render(){
   const S=STAGE[stage],items=S.avgNames,tops=S.avgCols.map(c=>max[c]),term=tops.reduce((a,b)=>a+b,0),et=etNow();
   t.classList.add('official');
   const oh=officialHead(),headEl=el('div');headEl.className='official-head';
+  const bd=el('div');bd.className='obadge';bd.innerHTML=BADGE_SVG;headEl.append(bd);
   oh.lines.forEach(ln=>{const d2=el('div',ln);d2.className='oline';headEl.append(d2)});
   const oT=el('div',oh.title);oT.className='otitle';headEl.append(oT);
+  const oS=el('div',oh.short);oS.className='oshort';headEl.append(oS);
   const oY=el('div',oh.year);oY.className='oyear';headEl.append(oY);offHead=headEl;
-  tr(['م','اسم الطالب',...items,'المجموع','اختبار ١','اختبار ٢',S.examSum?'مجموع الاختبارين':'متوسط الاختبارين','الإجمالى','غياب'],1);
+  const hrow=tr(['م','اسم الطالب',...items,'المجموع','اختبار ١','اختبار ٢',S.examSum?'مجموع الاختبارين':'متوسط الاختبارين','الإجمالى','غياب'],1);hrow.className='tint';
   S.avgCols.forEach((c,k)=>{paintMap[2+k]='e'+c});[1,2,3].forEach(k=>{paintMap[2+items.length+k]='ex'});
-  const mrow=el('tr');mrow.className='maxrow';
-  const denCell=v=>{const s=el('span');s.className='den';s.append(el('small','من'),el('b',dig(v)));return td(s)};
-  const mlabel=td('الدرجة');mlabel.className='lbl';
-  mrow.append(td(''),mlabel);[...tops,term,exNow(),exNow(),et,term+et].forEach(v=>mrow.append(denCell(v)));mrow.append(td(''));
+  const mrow=el('tr');mrow.className='maxrow tint';
+  mrow.append(td(''),td(''));[...tops,term,exNow(),exNow(),et,term+et].forEach(v=>mrow.append(td(el('b',dig(v)))));mrow.append(td(''));
   t.append(mrow);
   for(let i=0;i<d.n;i++){const c=calc(i),x=examCells(i);
    tr([dig(i+1),nameCell(i),...c.it.map(show),show(c.sum),x.a,x.b,x.ex,x.all,input(d.ab[i]||'',200,n=>d.ab[i]=n,'غياب طالب '+(i+1))])}
+  const NROWS=Math.max(36,d.n),ncol=2+items.length+6;
+  for(let i=d.n;i<NROWS;i++){const cells=[dig(i+1)];for(let k=1;k<ncol;k++)cells.push('');const r=tr(cells);r.className='blank'}
  }
  if(bandEl)t.insertBefore(bandEl,t.firstChild);
  Object.keys(paintMap).forEach(k=>{const idx=+k;[...t.rows].forEach(r=>{const c=r.cells[idx];if(c)c.classList.add('el',paintMap[k])})});
@@ -768,11 +794,11 @@ function sheetRows(){
  const head=['م','اسم الطالب',...items,'المجموع','اختبار ١','اختبار ٢',S.examSum?'مجموع':'متوسط','الإجمالى','غياب'];
  const kinds=['n','n',...S.avgCols.map(c=>'e'+c),'n','ex','ex','ex','n','n'];
  const tops=[...colsMax,term,em,em,etA,term+etA];
- const topsTxt=tops.map(v=>'من '+dig(v));
  const rows=[];for(let i=0;i<d.n;i++){const c=calc(i),e=d.e[i]||['',''];rows.push([i+1,(d.nm&&d.nm[i])||'',...c.it.map(show),show(c.sum),dig(e[0]),dig(e[1]),show(c.ex),show(c.all),dig(d.ab[i]||'')])}
- return {head,kinds,tops:['','الدرجة',...topsTxt,''],rows}}
+ const NR=Math.max(36,d.n);for(let i=d.n;i<NR;i++){const r=[dig(i+1)];for(let k=1;k<head.length;k++)r.push('');rows.push(r)}
+ return {head,kinds,tops:['','',...tops.map(v=>dig(v)),''],rows,short:'كشف المتوسط — '+(d?label(d):'')}}
 function pageImages(){
- const {head,kinds,tops,rows}=sheetRows(),W=1240,H=1754,m=50,per=36,rh=37,out=[];
+ const {head,kinds,tops,rows,short}=sheetRows(),W=1240,H=1754,m=50,per=38,rh=35,out=[];
  const wU=head.map((_,k)=>k===1?2.4:1),unit=(W-2*m)/wU.reduce((a,b)=>a+b,0);
  const colX=k=>{let x=W-m;for(let j=0;j<k;j++)x-=wU[j]*unit;return x-wU[k]*unit};
  for(let p=0;p<rows.length;p+=per){
@@ -788,18 +814,39 @@ function pageImages(){
    for(let f=18;f>7;f--){setFont(f);if(g.measureText(str).width<=maxW){g.fillStyle='#111';g.fillText(str,cx,cy);return}}
    setFont(9);g.fillStyle='#111';g.fillText(str,cx,cy)};
   const oh=officialHead();
+  const badge=(cx,cy,r)=>{
+   g.save();g.direction='ltr';
+   g.beginPath();g.arc(cx,cy,r,0,Math.PI*2);g.fillStyle='#241f3d';g.fill();
+   g.lineWidth=3;g.strokeStyle='#d879ae';g.stroke();
+   g.beginPath();g.arc(cx,cy,r-7,0,Math.PI*2);g.lineWidth=1.2;g.strokeStyle='#8e5a80';g.stroke();
+   const bw=r*0.72,bh=r*0.50,by=cy-r*0.60,bx=cx-bw/2;
+   g.beginPath();g.moveTo(bx,by+bh*0.18);g.quadraticCurveTo(bx+bw*0.25,by-bh*0.10,bx+bw*0.48,by+bh*0.30);
+   g.lineTo(bx+bw*0.48,by+bh*1.02);g.quadraticCurveTo(bx+bw*0.24,by+bh*0.62,bx,by+bh*0.80);g.closePath();
+   g.fillStyle='#f6f1c4';g.fill();
+   g.beginPath();g.moveTo(bx+bw,by+bh*0.18);g.quadraticCurveTo(bx+bw*0.75,by-bh*0.10,bx+bw*0.52,by+bh*0.30);
+   g.lineTo(bx+bw*0.52,by+bh*1.02);g.quadraticCurveTo(bx+bw*0.76,by+bh*0.62,bx+bw,by+bh*0.80);g.closePath();
+   g.fillStyle='#d9f0cf';g.fill();
+   g.textAlign='center';g.textBaseline='middle';
+   g.fillStyle='#f2a2cb';g.font='italic 700 '+Math.round(r*0.44)+'px Georgia,serif';g.fillText('Sarah',cx,cy+r*0.02);
+   g.fillStyle='#ffffff';g.font='800 '+Math.round(r*0.17)+'px Cairo,Tahoma,sans-serif';g.fillText('AYMAN MOUSA',cx,cy+r*0.36);
+   g.strokeStyle='#d879ae';g.lineWidth=1.2;g.beginPath();g.moveTo(cx-r*0.40,cy+r*0.50);g.lineTo(cx+r*0.40,cy+r*0.50);g.stroke();
+   g.fillStyle='#efeaf6';g.font='700 '+Math.round(r*0.145)+'px Cairo,Tahoma,sans-serif';g.fillText('English Teacher',cx,cy+r*0.64);
+   g.restore();g.direction='rtl';g.textAlign='center';g.textBaseline='middle'};
+  badge(W/2,100,54);
   g.textAlign='right';
-  oh.lines.forEach((ln,k)=>text(ln,W-m,64+k*32,23,true,'#111'));
+  oh.lines.forEach((ln,k)=>text(ln,W-m,178+k*30,22,true,'#111'));
   g.textAlign='center';
-  text(oh.title,W/2,188,26,true,'#111');
-  text(oh.year,W/2,226,22,false,'#111');
-  
-  [head,tops,...rows.slice(p,p+per)].forEach((r,y)=>{const top=258+y*rh;
-   r.forEach((v,k)=>{const x=colX(k),w=wU[k]*unit,info=ELC[kinds[k]];
-    g.strokeRect(x,top,w,rh);
-    if(k===1&&y>=2){g.textAlign='right';text(v,x+w-10,top+rh/2,16,false);g.textAlign='center';return}
+  text(oh.title,W/2,280,24,true,'#111');
+  text(short,W/2,314,24,true,'#111');
+  text(oh.year,W/2,342,20,false,'#111');
+  const TOP=372;
+  [head,tops,...rows.slice(p,p+per)].forEach((r,y)=>{const top=TOP+y*rh;
+   r.forEach((v,k)=>{const x=colX(k),w=wU[k]*unit;
+    if(y<2){g.fillStyle='#e6e3f5';g.fillRect(x,top,w,rh)}
+    g.strokeStyle='#8a8a9a';g.strokeRect(x,top,w,rh);
+    if(k===1&&y>=2){g.textAlign='right';text(v,x+w-10,top+rh/2,15,false);g.textAlign='center';return}
     if(y===0){fitText(String(v),x+w/2,top+rh/2,w-6);return}
-    text(v,x+w/2,top+rh/2,k===1?17:20,y<2,'#111')})});
+    text(v,x+w/2,top+rh/2,k===1?16:19,y<2,'#111')})});
   out.push(c.toDataURL('image/jpeg',0.92))}
  return out}
 function makePdf(urls){
