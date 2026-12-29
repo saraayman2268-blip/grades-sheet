@@ -731,6 +731,7 @@ function render(){
   t.append(mrow);
   for(let i=0;i<d.n;i++){const c=calc(i),x=examCells(i);
    tr([dig(i+1),nameCell(i),...c.it.map(show),show(c.sum),x.a,x.b,x.ex,x.all,input(d.ab[i]||'',200,n=>d.ab[i]=n,'غياب طالب '+(i+1))])}
+  [...t.querySelectorAll('input')].forEach(e=>{e.removeAttribute('placeholder')});
   const NROWS=Math.max(36,d.n),ncol=2+items.length+6;
   for(let i=d.n;i<NROWS;i++){const cells=[dig(i+1)];for(let k=1;k<ncol;k++)cells.push('');const r=tr(cells);r.className='blank'}
  }
@@ -798,7 +799,7 @@ function sheetRows(){
  const NR=Math.max(36,d.n);for(let i=d.n;i<NR;i++){const r=[dig(i+1)];for(let k=1;k<head.length;k++)r.push('');rows.push(r)}
  return {head,kinds,tops:['','',...tops.map(v=>dig(v)),''],rows,short:'كشف المتوسط — '+(d?label(d):'')}}
 function pageImages(){
- const {head,kinds,tops,rows,short}=sheetRows(),W=1240,H=1754,m=50,per=38,rh=35,out=[];
+ const {head,kinds,tops,rows,short}=sheetRows(),W=1240,H=1754,m=50,per=36,rh=35,out=[];
  const wU=head.map((_,k)=>k===1?2.4:1),unit=(W-2*m)/wU.reduce((a,b)=>a+b,0);
  const colX=k=>{let x=W-m;for(let j=0;j<k;j++)x-=wU[j]*unit;return x-wU[k]*unit};
  for(let p=0;p<rows.length;p+=per){
