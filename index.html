@@ -465,6 +465,31 @@ table.sheet.official tr.tint td b{color:#111!important}
 table.sheet.official td{height:30px}
 table.sheet.official td input,table.sheet.official td input.nm{height:26px!important;padding:0 6px!important}
 table.sheet.official tr.blank td{height:30px}
+
+/* --- v31: the header band - badge left, the three lines right, one heavy title --- */
+.official-head{margin:0 0 8px;position:relative}
+.official-head .obadge{position:absolute;top:0;left:0;width:70px;height:70px;margin:0;padding:6px 3px 5px}
+.official-head .obadge .obk{width:26px;height:17px}
+.official-head .obadge .oname{font-size:15px}
+.official-head .obadge .osub{font-size:5.8px;letter-spacing:.5px}
+.official-head .obadge .orole{font-size:5.2px}
+.official-head .olines{padding-left:80px;min-height:70px;text-align:right}
+.official-head .oline{font-size:12.5px;font-weight:700;line-height:1.55;margin:0}
+.official-head .otitle{text-align:center;font-size:12.5px;font-weight:600;line-height:1.4;margin-top:7px;padding:0 4px}
+.official-head .oshort{text-align:center;font-size:19px;font-weight:800;line-height:1.3;margin-top:6px;text-wrap:balance}
+.official-head .oyear{text-align:center;font-size:11.5px;font-weight:400;margin-top:3px}
+@media (max-width:560px){
+ .official-head .obadge{width:58px;height:58px;padding:5px 3px 4px}
+ .official-head .obadge .obk{width:22px;height:14px}
+ .official-head .obadge .oname{font-size:12px}
+ .official-head .obadge .osub{font-size:4.9px;letter-spacing:.4px}
+ .official-head .obadge .orole{font-size:4.4px}
+ .official-head .olines{padding-left:66px;min-height:58px}
+ .official-head .oline{font-size:11px;line-height:1.5}
+ .official-head .otitle{font-size:11px;margin-top:6px}
+ .official-head .oshort{font-size:16px;margin-top:5px}
+ .official-head .oyear{font-size:10.5px}
+}
 </style>
 </head>
 <body><main>
@@ -720,8 +745,12 @@ function render(){
   t.classList.add('official');
   const oh=officialHead(),headEl=el('div');headEl.className='official-head';
   const bd=el('div');bd.className='obadge';bd.innerHTML=BADGE_SVG;headEl.append(bd);
-  oh.lines.forEach(ln=>{const d2=el('div',ln);d2.className='oline';headEl.append(d2)});
-  const oT=el('div',oh.title);oT.className='otitle';headEl.append(oT);
+  const lnbox=el('div');lnbox.className='olines';headEl.append(lnbox);
+  oh.lines.forEach(ln=>{const d2=el('div',ln);d2.className='oline';lnbox.append(d2)});
+  const oT=el('div');oT.className='otitle';
+  const tparts=(function(t){const k=t.indexOf(' الصف ');return k<0?[t]:[t.slice(0,k+1),t.slice(k+1)]})(oh.title);
+  tparts.forEach(p=>oT.append(el('div',p)));
+  headEl.append(oT);
   const oS=el('div',oh.short);oS.className='oshort';headEl.append(oS);
   const oY=el('div',oh.year);oY.className='oyear';headEl.append(oY);offHead=headEl;
   const hrow=tr(['م','اسم الطالب',...items,'المجموع','اختبار ١','اختبار ٢',S.examSum?'مجموع الاختبارين':'متوسط الاختبارين','الإجمالى','غياب'],1);hrow.className='tint';
@@ -799,7 +828,7 @@ function sheetRows(){
  const NR=Math.max(36,d.n);for(let i=d.n;i<NR;i++){const r=[dig(i+1)];for(let k=1;k<head.length;k++)r.push('');rows.push(r)}
  return {head,kinds,tops:['','',...tops.map(v=>dig(v)),''],rows,short:'كشف المتوسط — '+(d?label(d):'')}}
 function pageImages(){
- const {head,kinds,tops,rows,short}=sheetRows(),W=1240,H=1754,m=50,per=36,rh=35,out=[];
+ const {head,kinds,tops,rows,short}=sheetRows(),W=1240,H=1754,m=50,per=36,rh=38,out=[];
  const wU=head.map((_,k)=>k===1?2.4:1),unit=(W-2*m)/wU.reduce((a,b)=>a+b,0);
  const colX=k=>{let x=W-m;for(let j=0;j<k;j++)x-=wU[j]*unit;return x-wU[k]*unit};
  for(let p=0;p<rows.length;p+=per){
@@ -833,14 +862,17 @@ function pageImages(){
    g.strokeStyle='#d879ae';g.lineWidth=1.2;g.beginPath();g.moveTo(cx-r*0.40,cy+r*0.50);g.lineTo(cx+r*0.40,cy+r*0.50);g.stroke();
    g.fillStyle='#efeaf6';g.font='700 '+Math.round(r*0.145)+'px Cairo,Tahoma,sans-serif';g.fillText('English Teacher',cx,cy+r*0.64);
    g.restore();g.direction='rtl';g.textAlign='center';g.textBaseline='middle'};
-  badge(W/2,100,54);
+  badge(m+52,96,50);
   g.textAlign='right';
-  oh.lines.forEach((ln,k)=>text(ln,W-m,178+k*30,22,true,'#111'));
+  oh.lines.forEach((ln,k)=>text(ln,W-m,64+k*26,21,true,'#111'));
   g.textAlign='center';
-  text(oh.title,W/2,280,24,true,'#111');
-  text(short,W/2,314,24,true,'#111');
-  text(oh.year,W/2,342,20,false,'#111');
-  const TOP=372;
+  const tp=(function(t){const k=t.indexOf(' الصف ');return k<0?[t]:[t.slice(0,k+1),t.slice(k+1)]})(oh.title);
+  const fitTitle=(t,y,maxF)=>{let f=maxF;for(;f>11;f--){g.font='700 '+f+'px Cairo,Tahoma,sans-serif';if(g.measureText(String(t)).width<=W-2*m-40)break}
+   g.fillStyle='#111';g.fillText(String(t),W/2,y)};
+  tp.forEach((t,k)=>fitTitle(t,158+k*27,20));
+  text(short,W/2,214,27,true,'#111');
+  text(oh.year,W/2,244,18,false,'#111');
+  const TOP=272;
   [head,tops,...rows.slice(p,p+per)].forEach((r,y)=>{const top=TOP+y*rh;
    r.forEach((v,k)=>{const x=colX(k),w=wU[k]*unit;
     if(y<2){g.fillStyle='#e6e3f5';g.fillRect(x,top,w,rh)}
