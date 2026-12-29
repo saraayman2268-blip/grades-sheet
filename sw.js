@@ -1,5 +1,5 @@
 /* Grades — offline app shell. Bump VERSION when the app files change. */
-const VERSION = 'grades-shell-v24';
+const VERSION = 'grades-shell-v25';
 const PREFIX = 'grades-shell-';
 const FONT_CSS = 'https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&family=Poppins:wght@800&display=swap';
 const SHELL = [
