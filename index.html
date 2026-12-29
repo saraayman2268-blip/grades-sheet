@@ -390,7 +390,7 @@ function render(){
   const S=STAGE[stage],items=S.avgNames,tops=S.avgCols.map(c=>max[c]),term=tops.reduce((a,b)=>a+b,0),et=etNow();
   band('كشف المتوسط — '+label(d),2+items.length+6);
   tr(['م','اسم الطالب',...items.map((n,k)=>thEl('el e'+S.avgCols[k],chip(ELEM_KIND[S.avgCols[k]],n))),'المجموع',thEl('el ex',chip('ex','اختبار ١')),thEl('el ex',chip('ex','اختبار ٢')),thEl('el ex',chip('ex',S.examSum?'مجموع الاختبارين':'متوسط الاختبارين')),'الإجمالى','غياب'],1);
-  S.avgCols.forEach((c,k)=>{paintMap[2+k]='e'+c});[0,1,2].forEach(k=>{paintMap[2+items.length+k]='ex'});
+  S.avgCols.forEach((c,k)=>{paintMap[2+k]='e'+c});[1,2,3].forEach(k=>{paintMap[2+items.length+k]='ex'});
   const mrow=el('tr');mrow.className='maxrow';
   const denCell=v=>{const s=el('span');s.className='den';s.append(el('small','من'),el('b',String(v)));return td(s)};
   const mlabel=td('الدرجة');mlabel.className='lbl';
