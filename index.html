@@ -239,7 +239,9 @@ table.sheet input.nm:not(:placeholder-shown){border-style:solid;border-color:#bc
 /* --- small app-update notice --- */
 #upd{display:flex;align-items:center;gap:8px;background:#fcf5bf;border:1.5px solid #d9a441;color:#1f1b33;border-radius:14px;padding:9px 10px;margin:0 auto 10px;max-width:740px;font-size:13px;font-weight:800;line-height:1.55;box-shadow:0 4px 14px #35304a1f}
 #upd[hidden]{display:none!important}
+#upd{cursor:pointer}
 #upd span{flex:1;text-align:right}
+#upd.tap span{text-decoration:underline;text-underline-offset:3px}
 #upd button{flex:none;width:26px;height:26px;padding:0;border-radius:50%;background:#fff;border:1.5px solid #d9a441;color:#1f1b33;font-weight:800;font-size:15px;line-height:1;display:flex;align-items:center;justify-content:center}
 #upd.show{animation:updIn .25s ease-out}
 @keyframes updIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
@@ -1554,24 +1556,51 @@ load();
  try{new MutationObserver(paint).observe(document.documentElement,{attributes:true,attributeFilter:['data-mode']})}catch(e){}
  paint();
  if('serviceWorker' in navigator){
-  let updT=0;
+  let updT=0,sw=null,apply=null;
+  const BUILD='v51';
+  const hadCtl=!!navigator.serviceWorker.controller;
   const box=()=>document.getElementById('upd');
-  const showUpd=(msg,auto)=>{
+  const showUpd=(msg,auto,tap)=>{
    const b=box();if(!b)return;
+   apply=tap||null;b.classList.toggle('tap',!!tap);
    try{if(sessionStorage.getItem('updHidden')==='1')return}catch(e){}
    b.querySelector('span').textContent=msg;b.hidden=false;b.classList.add('show');
    clearTimeout(updT);if(auto)updT=setTimeout(()=>{b.hidden=true},auto);
   };
-  const NEW='فيه نسخة جديدة من التطبيق، اقفل وافتحه عشان تشوفها';
-  const onState=nw=>{if(nw.state==='installed'&&navigator.serviceWorker.controller)showUpd(NEW,20000)};
+  const NEW='فيه نسخة جديدة من التطبيق — دوس هنا عشان تحدّث';
+  /* the tap: hand over to the new worker at once, then reload under its control */
+  const go=()=>{
+   const w=sw&&sw.waiting;
+   if(w){try{w.postMessage({type:'SKIP_WAITING'})}catch(e){};setTimeout(()=>location.reload(),1500);return}
+   location.reload();
+  };
+  const b0=box();if(b0)b0.onclick=()=>{if(apply)apply()};
+  const x=document.getElementById('updX');
+  if(x)x.onclick=ev=>{ev.stopPropagation();const b=box();if(b)b.hidden=true;try{sessionStorage.setItem('updHidden','1')}catch(e){}};
+  const ask=()=>{try{const c=navigator.serviceWorker.controller;if(c)c.postMessage({type:'WHOAMI'})}catch(e){}};
+  /* the worker says which build it holds: if the page is older than it, offer the update */
+  navigator.serviceWorker.addEventListener('message',ev=>{
+   const d=ev.data||{};
+   if(d.type==='VERSION'&&d.version&&d.version!=='grades-shell-'+BUILD)showUpd(NEW,0,()=>location.reload());
+  });
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{
+   if(!hadCtl)return;
+   setTimeout(ask,250);
+  });
   const reg=()=>navigator.serviceWorker.register('sw.js').then(r=>{
-    if(r.waiting&&navigator.serviceWorker.controller)showUpd(NEW,20000);
-    r.addEventListener('updatefound',()=>{const nw=r.installing;if(nw)nw.addEventListener('statechange',()=>onState(nw))});
+    sw=r;
+    if(r.waiting&&navigator.serviceWorker.controller)showUpd(NEW,0,go);
+    r.addEventListener('updatefound',()=>{const nw=r.installing;if(nw)nw.addEventListener('statechange',()=>{if(nw.state==='installed'&&navigator.serviceWorker.controller)showUpd(NEW,0,go)})});
     try{r.update()}catch(e){}
+    /* already under a worker: check it holds this build, so a stale page says so */
+    if(hadCtl)setTimeout(ask,1200);
     return r;
   }).catch(()=>{});
-  const x=document.getElementById('updX');
-  if(x)x.onclick=()=>{const b=box();if(b)b.hidden=true;try{sessionStorage.setItem('updHidden','1')}catch(e){}};
+  /* look for a new version whenever she comes back to the app, not only on a full open */
+  let last=0;
+  const check=()=>{const now=Date.now();if(now-last<60000)return;last=now;if(sw)try{sw.update()}catch(e){}};
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')check()});
+  addEventListener('focus',check);addEventListener('pageshow',check);
   if(document.readyState==='complete')reg();else addEventListener('load',reg);
  }
 })();

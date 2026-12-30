@@ -1,5 +1,7 @@
-/* Grades — offline app shell. Bump VERSION when the app files change. */
-const VERSION = 'grades-shell-v50';
+/* Grades — offline app shell. Bump VERSION when the app files change.
+   v51: an update must reach the teacher on her next open with a connection,
+   and a page left running an older build is moved onto the new one by itself. */
+const VERSION = 'grades-shell-v51';
 const PREFIX = 'grades-shell-';
 const FONT_CSS = 'https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&family=Poppins:wght@800&display=swap';
 const SHELL = [
@@ -62,6 +64,14 @@ async function cacheFonts(cache) {
   } catch (e) {}
 }
 
+self.addEventListener('message', event => {
+  const data = event.data || {};
+  if (data.type === 'SKIP_WAITING') { self.skipWaiting(); return; }
+  if (data.type === 'WHOAMI' && event.source) {
+    try { event.source.postMessage({ type: 'VERSION', version: VERSION }); } catch (e) {}
+  }
+});
+
 self.addEventListener('install', event => {
   event.waitUntil((async () => {
     const cache = await caches.open(VERSION);
@@ -74,6 +84,7 @@ self.addEventListener('install', event => {
       } catch (e) {}
     }));
     await cacheFonts(cache);
+    /* Never wait for every tab to close. */
     await self.skipWaiting();
   })());
 });
@@ -87,6 +98,10 @@ self.addEventListener('activate', event => {
       .filter(k => k.indexOf(PREFIX) === 0 && k !== VERSION)
       .map(k => caches.delete(k)));
     await self.clients.claim();
+    /* Pages already open hear which build is now in charge; a page from an older
+       build asks (WHOAMI) and shows its own update bar. */
+    const open = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    open.forEach(c => { try { c.postMessage({ type: 'SW_UPDATED', version: VERSION }); } catch (e) {} });
   })());
 });
 
@@ -94,19 +109,33 @@ self.addEventListener('fetch', event => {
   const request = event.request;
   if (request.method !== 'GET') return;
 
-  // Pages: the network first so a new version lands, the saved shell when there is none.
+  const url = new URL(request.url);
+  /* The worker's own file is left to the browser, so its update check is never
+     answered from a cache. */
+  if (url.origin === self.location.origin && /\/sw\.js$/.test(url.pathname)) return;
+
+  /* Pages: the network first, always revalidated, so the next open with a
+     connection is the new version. The saved copy is only for offline or a
+     network that does not answer. */
   if (request.mode === 'navigate') {
     event.respondWith((async () => {
-      const shell = (await caches.match('./index.html')) || (await caches.match('./'));
+      const saved = async () =>
+        (await caches.match('./index.html', { ignoreSearch: true })) ||
+        (await caches.match('./', { ignoreSearch: true }));
+      const net = fetch(request, { cache: 'no-cache' });
+      const keep = r => { if (r && r.ok) { putInCache('./index.html', r); putInCache('./', r); } };
       try {
         const response = await Promise.race([
-          fetch(request),
-          new Promise((_, no) => setTimeout(() => no(new Error('slow')), 4000))
+          net,
+          new Promise((_, no) => setTimeout(() => no(new Error('slow')), 5000))
         ]);
-        putInCache('./index.html', response);
-        return response;
+        if (response && response.ok) { keep(response); return response; }
+        return (await saved()) || response || offlinePage();
       } catch (e) {
-        return shell || offlinePage();
+        /* Slow or offline: show the saved shell now, and let the answer that is
+           still on its way update the cache for the next open. */
+        net.then(keep).catch(() => {});
+        return (await saved()) || offlinePage();
       }
     })());
     return;
