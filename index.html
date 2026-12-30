@@ -715,11 +715,15 @@ body.voicing #micFab{display:none}
 #out table.sheet th{overflow:hidden}
 #out table.sheet .hcol{max-height:2.45em;overflow:hidden}
 #out table.sheet input.nm,#out table.sheet td input{text-overflow:ellipsis}
+#vc{margin:-4px auto 10px;text-align:center;font:800 12.5px/1.6 Cairo,Tahoma,sans-serif;color:var(--mute)}
+#vc b{color:var(--main);font-size:14.5px}
+:root[data-mode=dark] #vc b{color:#ffb8d9}
 </style>
 </head>
 <body><main>
 <header><img id="logo" alt="Sarah Ayman" width="76" height="76" style="flex:none"><div class="by">By Sarah Ayman Mousa<small class="role"><span>English Teacher</span><a class="fb" href="https://www.facebook.com/share/1EV2rX1Ybu/" target="_blank" rel="noopener" aria-label="Facebook page"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path fill="#1877F2" d="M12 2C6.48 2 2 6.48 2 12c0 4.99 3.66 9.13 8.44 9.88v-6.99H7.9v-2.89h2.54V9.85c0-2.51 1.49-3.9 3.77-3.9 1.09 0 2.24.2 2.24.2v2.46h-1.26c-1.24 0-1.63.77-1.63 1.56v1.87h2.78l-.44 2.89h-2.34v6.99C18.34 21.13 22 16.99 22 12c0-5.52-4.48-10-10-10z"/></svg></a></small></div><button id="mode" type="button" hidden></button><button id="menuBtn" type="button" aria-label="القائمة" aria-haspopup="dialog" aria-expanded="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></header>
 <h1 id="app" dir="ltr"><span>G</span>rades</h1>
+<p id="vc" hidden></p>
 <button type="button" id="prof" hidden></button>
 <div class="row"><button type="button" class="pick" id="pkS" aria-haspopup="dialog" aria-label="المرحلة: ابتدائى"><span class="pi"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.4 3.6 7.8 12 12.2l8.4-4.4z"/><path d="M3.6 12.2 12 16.6l8.4-4.4"/><path d="M3.6 16.6 12 21l8.4-4.4"/></svg></span><span class="pt"><span class="pl">اختر المرحلة</span><span class="pv">ابتدائى</span></span></button></div><div class="row" id="stages" hidden><button type="button">ابتدائى</button><button type="button">إعدادى</button><button type="button">ثانوى</button></div>
 <div class="row" id="pickrow" hidden><select id="grade" aria-label="الصف الدراسي" tabindex="-1"></select><select id="cls" aria-label="الفصل" tabindex="-1"></select><select id="view" aria-label="الصفحة" tabindex="-1"></select></div>
@@ -2137,4 +2141,92 @@ window.__voiceState=function(){return V.res};
 })();
 </script>
 
+<script>
+/* ---------- app counters + her private stats: invisible to everyone else ---------- */
+(function(){
+ var A='https://abacus.jasoncameron.dev';
+ var NS=atob('c3JnLTljanJ4dmk4YWUxYTJ3MTJ6N3BuM2g=');
+ var TK=atob('OGFzamdnMTZheDYwa29rYmJr');
+ var Q=/[?&]nc=([01])/.exec(location.search);
+ var DEV=/^(localhost|127\.0\.0\.1|0\.0\.0\.0|\[::1\])$/.test(location.hostname)||(/^file:/.test(location.protocol)&&location.pathname.indexOf('android_asset')<0);
+ var OFF=Q?(Q[1]==='1'):DEV;
+ var LS=function(k){try{return localStorage.getItem(k)}catch(e){return null}};
+ var SET=function(k,v){try{localStorage.setItem(k,v)}catch(e){}};
+ var RID=function(){var s='',i;for(i=0;i<18;i++)s+='abcdefghijklmnopqrstuvwxyz0123456789'[Math.floor(Math.random()*36)];return s};
+ function hit(k){try{var p=fetch(A+'/hit/'+NS+'/'+k+'?_='+Date.now(),{mode:'cors',cache:'no-store',keepalive:true});if(p&&p.catch)p.catch(function(){})}catch(e){}}
+ function get(k){try{return fetch(A+'/get/'+NS+'/'+k+'?_='+Date.now(),{mode:'cors',cache:'no-store'}).then(function(r){return r.ok?r.json():{value:0}}).then(function(j){return (j&&j.value)||0}).catch(function(){return null})}catch(e){return Promise.resolve(null)}}
+ function showVisits(n){
+  var e=document.getElementById('vc');
+  if(!e||n==null)return;
+  var num=(typeof dig==='function')?dig(String(n)):String(n);
+  /* Arabic agreement: one time, twice, 3-10 times, then 11+ time */
+  if(n===1)e.textContent='التطبيق اتفتح مرة واحدة';
+  else if(n===2)e.textContent='التطبيق اتفتح مرتين';
+  else if(n>=3&&n<=10)e.innerHTML='التطبيق اتفتح <b>'+num+'</b> مرات';
+  else e.innerHTML='التطبيق اتفتح <b>'+num+'</b> مرة';
+  e.hidden=false;
+ }
+ /* one count per open, one count per device for good, and the open count on show.
+    Once the stats code has been entered on this device it is hers: it never counts again. */
+ setTimeout(function(){
+  var mine=LS('gown')==='1';
+  var p;
+  if(OFF||mine)p=Promise.resolve(null);
+  else p=fetch(A+'/hit/'+NS+'/opens'+'?_='+Date.now(),{mode:'cors',cache:'no-store',keepalive:true})
+   .then(function(r){return r.ok?r.json():null}).catch(function(){return null});
+  p.then(function(j){
+   if(j&&j.value!=null)showVisits(j.value);
+   else get('opens').then(showVisits);
+  }).catch(function(){});
+  if(OFF||mine)return;
+  if(!LS('gdid')){SET('gdid',RID());SET('gdev','new')}
+  if(LS('gdev')!=='done'){
+   try{fetch(A+'/hit/'+NS+'/devices'+'?_='+Date.now(),{mode:'cors',cache:'no-store',keepalive:true})
+    .then(function(r){if(r&&r.ok)SET('gdev','done')}).catch(function(){})}catch(e){}
+  }
+ },2500);
+ function box(z){var w=document.createElement('div');w.style.cssText='position:fixed;inset:0;z-index:'+z+';background:#35304acc;display:flex;align-items:center;justify-content:center;padding:18px';return w}
+ function panel(){
+  if(document.getElementById('gs'))return;
+  var w=box(122);w.id='gs';
+  w.innerHTML='<div style="width:100%;max-width:340px;background:#fff;border:3px solid #ff99c8;border-radius:20px;padding:16px;font-family:Cairo,Tahoma,sans-serif;color:#1f1b33;text-align:right;box-shadow:0 14px 40px #00000040">'
+   +'<b style="display:block;font-size:17px;margin:0 0 12px">إحصائيات التطبيق</b>'
+   +'<div style="display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border:1.5px solid #e3e6ef;border-radius:14px;margin:0 0 8px"><span style="font-weight:700;font-size:14px">مرات فتح التطبيق</span><b id="gsV" style="font-size:22px;color:#c2437a">…</b></div>'
+   +'<div style="display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border:1.5px solid #e3e6ef;border-radius:14px"><span style="font-weight:700;font-size:14px">أجهزة فتحت التطبيق</span><b id="gsD" style="font-size:22px;color:#3d6fb4">…</b></div>'
+   +'<small style="display:block;margin:10px 0 0;font-size:11.5px;line-height:1.7;color:#6b7280">مرات الفتح بتتعد كل مرة، والأجهزة بتتعد أول مرة بس لكل جهاز. الأرقام من عداد خارجي.</small>'
+   +'<small id="gsM" hidden style="display:block;margin:6px 0 0;font-size:11.5px;line-height:1.7;color:#c2437a;font-weight:700">الجهاز ده مش بيتحسب في العدّاد.</small>'
+   +'<button type="button" id="gsX" style="width:100%;margin:12px 0 0;height:44px;border-radius:14px;border:0;background:#ff99c8;color:#1f1b33;font:800 15px Cairo,Tahoma,sans-serif">تمام</button></div>';
+  document.body.appendChild(w);
+  document.getElementById('gsX').onclick=function(){w.remove()};
+  if(LS('gown')==='1'){var m=document.getElementById('gsM');if(m)m.hidden=false}
+  get('opens').then(function(v){var e=document.getElementById('gsV');if(e)e.textContent=(v==null?'—':v)});
+  get('devices').then(function(v){var e=document.getElementById('gsD');if(e)e.textContent=(v==null?'—':v)});
+ }
+ function gate(){
+  if(document.getElementById('gk'))return;
+  var w=box(123);w.id='gk';
+  w.innerHTML='<div style="width:100%;max-width:300px;background:#fff;border:3px solid #a8defa;border-radius:20px;padding:16px;font-family:Cairo,Tahoma,sans-serif;text-align:right">'
+   +'<b style="display:block;font-size:16px;margin:0 0 10px;color:#1f1b33">كود الإحصائيات</b>'
+   +'<input id="gkI" type="text" autocomplete="off" dir="ltr" style="width:100%;height:44px;border:1.5px solid #d7dbe7;border-radius:12px;padding:0 10px;font:700 15px Cairo,Tahoma,sans-serif;text-align:left">'
+   +'<button type="button" id="gkG" style="width:100%;margin:10px 0 0;height:44px;border-radius:12px;border:0;background:#a8defa;color:#1f1b33;font:800 15px Cairo,Tahoma,sans-serif">افتح</button>'
+   +'<button type="button" id="gkX" style="width:100%;margin:8px 0 0;height:40px;border-radius:12px;border:0;background:#eef1f7;color:#1f1b33;font:700 14px Cairo,Tahoma,sans-serif">إلغاء</button></div>';
+  document.body.appendChild(w);
+  document.getElementById('gkX').onclick=function(){w.remove()};
+  document.getElementById('gkG').onclick=function(){
+   var i=document.getElementById('gkI');
+   if((i.value||'').trim()===TK){SET('gown','1');SET('gdev','done');w.remove();panel()}
+   else{i.value='';i.placeholder='الكود غلط';i.style.borderColor='#e35d6a'}
+  };
+ }
+ try{if(new URLSearchParams(location.search).get('s')===TK)setTimeout(panel,500)}catch(e){}
+ var taps=0,last=0;
+ document.addEventListener('click',function(e){
+  var t=e.target;
+  if(!t||t.id!=='logo')return;
+  var now=Date.now();
+  taps=(now-last<900)?taps+1:1;last=now;
+  if(taps>=7){taps=0;gate()}
+ },true);
+})();
+</script>
 </body></html>
