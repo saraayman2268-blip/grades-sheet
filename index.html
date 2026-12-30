@@ -134,11 +134,15 @@ table.sheet tbody td b{font-weight:800}
 #stages button{font-size:14px;padding:9px 4px;white-space:nowrap}
 table.sheet th:first-child,table.sheet td:first-child{width:28px}
 table.sheet th:nth-child(2),table.sheet td:nth-child(2){width:var(--namew,110px)}
-table.sheet th .hwrap{position:relative;display:block;width:100%}
-table.sheet .hcol{width:100%;box-sizing:border-box;font:700 10.5px/1.2 Cairo,Tahoma,sans-serif;color:inherit;background:transparent;border-bottom:1px dashed rgba(0,0,0,.28);text-align:center;padding:0 1px 1px;border-radius:0;white-space:normal;word-break:break-word;min-height:1.2em;cursor:text}
-table.sheet .hcol:focus{outline:none;border-bottom-color:#d879ae;background:rgba(255,255,255,.8)}
-table.sheet .hdel{position:absolute;top:-8px;left:-6px;border:0;background:transparent;color:#7b8797;font:700 13px/1 Cairo,Tahoma,sans-serif;padding:0 2px;cursor:pointer;line-height:1;opacity:.75}
+table.sheet th .hwrap{display:flex;flex-direction:column;align-items:stretch;min-width:46px}
+table.sheet .hcol{width:100%;box-sizing:border-box;font:700 10.5px/1.15 Cairo,Tahoma,sans-serif;color:inherit;background:transparent;border-bottom:1px dashed rgba(128,128,128,.55);text-align:center;padding:0 1px 1px;border-radius:0;white-space:normal;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;min-height:1.15em;cursor:text}
+table.sheet .hcol:focus{outline:none;border-bottom-color:#d879ae;background:#fff;color:#1b1730}
+:root[data-mode=dark] table.sheet .hcol:focus{background:#2b2550;color:#fff}
+table.sheet .hdel{align-self:center;flex:0 0 auto;border:0;background:transparent;color:#7b8797;font:700 12px/13px Cairo,Tahoma,sans-serif;padding:0;margin:0 0 1px;height:13px;width:100%;cursor:pointer;opacity:.8}
+:root[data-mode=dark] table.sheet .hdel{color:#b9b2d6}
 table.sheet .hdel:active{opacity:1;color:#b03a5b}
+table.sheet.secweek th:first-child,table.sheet.secweek td:first-child{width:24px}
+table.sheet.secweek th:last-child,table.sheet.secweek td:last-child{width:48px}
 .haddbtn{margin-inline-start:auto;border:1px solid #cfe0ee;background:#fff;color:#1f6f9c;font:700 13px Cairo,Tahoma,sans-serif;border-radius:10px;padding:7px 12px;cursor:pointer}
 table.sheet th:last-child,table.sheet td:last-child{width:54px}
 table.sheet td:nth-child(2) input{text-align:right;padding:0 4px;font-weight:600;font-size:12.5px}
@@ -612,6 +616,12 @@ a.mrow{text-decoration:none;box-sizing:border-box}
  #out table.sheet:not(.official) th:last-child,#out table.sheet:not(.official) td:last-child{width:14%!important}
  #out table.sheet:not(.official) th:first-child,#out table.sheet:not(.official) td:first-child{width:20px!important}
  #out table.sheet:not(.official) td input.nm{padding:0 3px!important}
+ #out table.sheet.secweek{table-layout:auto!important}
+ #out table.sheet.secweek th{height:auto!important;min-height:42px;white-space:normal!important;padding:1px 0!important}
+ #out table.sheet.secweek th:first-child,#out table.sheet.secweek td:first-child{width:20px!important;min-width:20px!important}
+ #out table.sheet.secweek th:nth-child(2),#out table.sheet.secweek td:nth-child(2){width:auto!important;min-width:94px!important}
+ #out table.sheet.secweek th.el,#out table.sheet.secweek td{min-width:46px!important}
+ #out table.sheet.secweek th:last-child,#out table.sheet.secweek td:last-child{width:auto!important;min-width:48px!important}
 }
 /* short header words on the phone, the full words everywhere else */
 #out table.sheet.official th .lblS{display:none}
@@ -815,6 +825,16 @@ function wrap(o){
   if(x.sec!==undefined&&x.sec!==null)cl.sec=String(x.sec);
   if(x.extra)cl.extra=true;
   if(x.cols&&typeof x.cols==='object'){const cc=cleanCols(x.cols);if(cc.order.length)cl.cols=cc}
+  if(cl.cols){/* v48: every stored row gets exactly the column slots it needs, so no NaN / undefined */
+   const n=Math.max(4,...cl.cols.order.map(c=>c+1));
+   Object.keys(cl.w).forEach(k=>{const v0=cl.w[k],o=[];
+    const push2=y=>o.push(y===null||y===undefined?'':String(y).trim());
+    if(Array.isArray(v0))v0.forEach(push2);
+    else if(typeof v0==='string')v0.split(/[,\s]+/).forEach(push2);
+    else if(v0&&typeof v0==='object')Object.keys(v0).sort((p1,p2)=>(+p1)-(+p2)).forEach(k2=>push2(v0[k2]));
+    const b2=new Array(n).fill('');
+    for(let j=0;j<n;j++)b2[j]=o[j]===undefined?'':o[j];
+    cl.w[k]=b2})}
   if(x.nx&&typeof x.nx==='object'){cl.nx={};Object.keys(x.nx).forEach(k=>{if(x.nx[k])cl.nx[k]=true})}
   out.c.push(cl)});
  if(!out.c.length)out.c.push(fresh('صف 1'));
@@ -836,7 +856,11 @@ if(!((v>=0&&v<=200)||v===AVG||v===EXM))v=0;
 /* v23: nothing is chosen until the teacher chooses it */
 let pk={g:false,c:false,w:false},cntTouched=false;
 const allPicked=()=>pk.g&&pk.c&&pk.w;
-const mxNow=()=>{const a=D.mx&&D.mx[stage];return Array.isArray(a)&&a.length===4?a:STAGE[stage].max.slice()};
+const mxNow=()=>{const a=D.mx&&D.mx[stage];
+ if(!Array.isArray(a)||a.length<4)return STAGE[stage].max.slice();
+ const b=STAGE[stage].max.slice();
+ for(let i=0;i<a.length;i++){const n=mxNum(a[i]);if(n!==null)b[i]=n;else if(b[i]===undefined)b[i]=10}
+ return b};
 const exNow=()=>{const n=mxNum(D.ex&&D.ex[stage]);return n===null?15:n};
 const etNow=()=>{const n=exNow();return STAGE[stage].examSum?n*2:n};
 const setMx=(i,val)=>{const m=mxNow().slice();m[i]=val;D.mx=D.mx||{};D.mx[stage]=m};
@@ -849,16 +873,31 @@ const secCfg=()=>{
  return d.cols};
 const colOrder=()=>{const c=secCfg();return c?c.order:STAGE[stage].weekCols};
 const colName=c=>{const s=secCfg(),nm=s&&s.names[c];return nm||DEF_CN[c]||('عمود '+(c+1))};
-const mxOf=c=>{const m=mxNow(),n=m[c];return (n===undefined||n===null)?10:n};
+const mxOf=c=>{const m=mxNow(),n=m[c],base=STAGE[stage].weekCols||[];
+ if(n===undefined||n===null)return 10;
+ if(base.indexOf(c)<0&&!(n>0))return 10;
+ return n};
 const avgSlots=()=>stage===2?colOrder().slice():STAGE[stage].avgCols.slice();
 const avgNames=()=>avgSlots().map(colName);
-const conf=()=>{const cols=colOrder().slice(),max=mxNow().slice();cols.forEach(c=>{if(max[c]===undefined)max[c]=10});return {cols,max}};
+const conf=()=>{const cols=colOrder().slice(),max=mxNow().slice();
+ cols.forEach(c=>{max[c]=mxOf(c)});
+ return {cols,max}};
 const eff=(k,x)=>{const y=STAGE[stage].blankHour?[x[0],'',x[2],x[3]]:x;return d.nx&&d.nx[k]?[y[0],y[1],'',y[3]]:y};
 const r2=x=>Math.round(x*100)/100,show=x=>x===null||x===undefined?'':dig(typeof x==='number'?String(r2(x)):String(x));
-const num=x=>x==='غ'?0:+x;
+const num=x=>{if(x==='غ'||x===null||x===undefined||x==='')return 0;const n=+x;return isFinite(n)?n:0};
 const normNum=s=>String(s).replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c)).replace(/[۰-۹]/g,c=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(c)).replace(/[٫،,]/g,'.').trim();
-const row=(k,i)=>d.w[k+'-'+i]||['','','',''];
-const total=r=>r.every(x=>x==='')?null:r2(r.reduce((a,x)=>a+num(x),0));
+const rowToArr=v=>{const out=[],push=x=>out.push((x===null||x===undefined?'':String(x)).trim());
+ if(Array.isArray(v))v.forEach(push);
+ else if(v&&typeof v==='object')Object.keys(v).sort((a,b)=>(+a)-(+b)).forEach(k=>push(v[k]));
+ else if(typeof v==='string')v.split(/[,\s]+/).forEach(push);
+ return out};
+const rowLen=()=>{let m=4;try{colOrder().forEach(c=>{if(c+1>m)m=c+1})}catch(e){}return m};
+const row=(k,i)=>{const a=rowToArr(d.w&&d.w[k+'-'+i]),n=rowLen(),out=new Array(n).fill('');
+ for(let j=0;j<n;j++)out[j]=a[j]===undefined?'':a[j];
+ return out};
+const total=r=>{if(!r||!r.length)return null;
+ if(r.every(x=>x===''||x===null||x===undefined))return null;
+ return r2(r.reduce((a,x)=>a+num(x),0))};
 function calc(i){
  const rs=[];for(let k=0;k<16;k++){const r=eff(k,row(k,i));if(total(r)!==null&&!(d.nx&&d.nx[k]))rs.push({k,r})}
  const it=avgSlots().map(c=>{const l=c===2?rs.filter(o=>!(d.nx&&d.nx[o.k])):rs;return l.length?r2(l.reduce((a,o)=>a+num(o.r[c]),0)/l.length):null});
@@ -868,7 +907,7 @@ function calc(i){
 const el=(t,x)=>{const e=document.createElement(t);if(x!==undefined)e.textContent=x;return e};
 function input(value,max,set,label){
  const mv=()=>typeof max==='function'?max():max,m0=mv();
- const i=el('input');i.type='text';i.inputMode='decimal';i.value=dig(value);i.className=(value!==''&&value!=='غ'&&+value>m0)?'over':'';i.disabled=!ready;i.setAttribute('aria-label',label);
+ const i=el('input');i.type='text';i.inputMode='decimal';i.value=dig(value===null||value===undefined?'':value);i.className=(value!==''&&value!=='غ'&&+value>m0)?'over':'';i.disabled=!ready;i.setAttribute('aria-label',label);
  i.onfocus=()=>i.select();
  i.oninput=()=>{const pos=i.selectionStart;let x=normNum(i.value);const M=mv();
   if(x!==''&&x!=='غ'){const n=+x;if(isNaN(n)||n<0||n>M){i.value='';x='';$('st').textContent='الدرجة من 0 إلى '+dig(M)+' أو غ'}}
@@ -986,6 +1025,7 @@ function render(){
   return {a:box(0),b:box(1),ex,all}};
  if(isWk(v)){
   t.classList.add('week');if(cols.length===4)t.classList.add('w4');
+  if(stage===2){t.classList.add('secweek');t.style.setProperty('--namew','98px')}
   const off=!!(d.nx&&d.nx[v]);
   band('الأسبوع '+ORD[v],cols.length+3);
   const hcell=c=>{
@@ -1000,7 +1040,7 @@ function render(){
    const del=el('button');del.type='button';del.className='hdel';del.textContent='×';
    del.setAttribute('aria-label','شيل العمود '+colName(c));del.disabled=!ready||cols.length<=1;
    del.onclick=()=>removeCol(c);
-   box.append(inp,del);
+   box.append(del,inp);
    return thEl('el e'+c,box)};
   tr(['م','اسم الطالب',...cols.map(hcell),'المجموع'],1);
   const colIn={};
