@@ -134,6 +134,12 @@ table.sheet tbody td b{font-weight:800}
 #stages button{font-size:14px;padding:9px 4px;white-space:nowrap}
 table.sheet th:first-child,table.sheet td:first-child{width:28px}
 table.sheet th:nth-child(2),table.sheet td:nth-child(2){width:var(--namew,110px)}
+table.sheet th .hwrap{position:relative;display:block;width:100%}
+table.sheet .hcol{width:100%;box-sizing:border-box;font:700 10.5px/1.2 Cairo,Tahoma,sans-serif;color:inherit;background:transparent;border-bottom:1px dashed rgba(0,0,0,.28);text-align:center;padding:0 1px 1px;border-radius:0;white-space:normal;word-break:break-word;min-height:1.2em;cursor:text}
+table.sheet .hcol:focus{outline:none;border-bottom-color:#d879ae;background:rgba(255,255,255,.8)}
+table.sheet .hdel{position:absolute;top:-8px;left:-6px;border:0;background:transparent;color:#7b8797;font:700 13px/1 Cairo,Tahoma,sans-serif;padding:0 2px;cursor:pointer;line-height:1;opacity:.75}
+table.sheet .hdel:active{opacity:1;color:#b03a5b}
+.haddbtn{margin-inline-start:auto;border:1px solid #cfe0ee;background:#fff;color:#1f6f9c;font:700 13px Cairo,Tahoma,sans-serif;border-radius:10px;padding:7px 12px;cursor:pointer}
 table.sheet th:last-child,table.sheet td:last-child{width:54px}
 table.sheet td:nth-child(2) input{text-align:right;padding:0 4px;font-weight:600;font-size:12.5px}
 table.sheet.wide td:nth-child(2),table.sheet.wide th:nth-child(2){min-width:var(--namew,120px)}
@@ -454,6 +460,7 @@ table.sheet tr td.el input.over{background:#ffe9ec!important;color:#a3122b!impor
 .official-head .oyear{text-align:center;font-size:12.5px;font-weight:700;margin-top:1px}
 table.sheet.official{--grid:#333;--stripe:#fff;background:#fff;margin:0 auto}
 table.sheet.official th,table.sheet.official td{border:1px solid #333!important;background:#fff!important;color:#111!important}
+#out table.sheet.official.sec th.wrap{white-space:normal;word-break:break-word;line-height:1.15;padding:2px 1px}
 table.sheet.official th{font-weight:800;font-size:11.5px;white-space:normal;line-height:1.25;padding:4px 2px}
 table.sheet.official td{font-size:12.5px}
 table.sheet.official td input{background:transparent!important;color:#111!important;border:0}
@@ -787,12 +794,16 @@ const MXV=[5,10,15,20,25],MX_LIMIT=200,DEF_MX=[[5,5,10,5],[10,0,20,10],[0,15,20,
 const mxNum=x=>{const n=Math.round(+x);return isFinite(n)&&n>=1&&n<=MX_LIMIT?n:null};
 const fresh=name=>({name,n:36,w:{},e:{},ab:{},nm:{}});
 const cleanVal=v=>{
- if(Array.isArray(v)){const a=v.slice(0,4).map(x=>(typeof x==='string'||typeof x==='number')?String(x):'');while(a.length<4)a.push('');return a}
+ if(Array.isArray(v)){const a=v.slice(0,12).map(x=>(typeof x==='string'||typeof x==='number')?String(x):'');while(a.length<4)a.push('');return a}
  if(typeof v==='string'||typeof v==='number')return String(v);
  return null};
 const cleanMap=x=>{const o={};if(x&&typeof x==='object')Object.keys(x).forEach(k=>{const v=cleanVal(x[k]);if(v!==null)o[k]=v});return o};
 const clampN=x=>{const n=Math.round(+x);return isFinite(n)?Math.min(Math.max(n,1),80):36};
-const cleanMx=x=>{const o={};if(x&&typeof x==='object'){for(let s=0;s<3;s++){const a=x[s];if(!Array.isArray(a)||a.length!==4)continue;const b=DEF_MX[s].slice();for(let i=0;i<4;i++){if(!DEF_MX[s][i])continue;const n=mxNum(a[i]);if(n!==null)b[i]=n}o[s]=b}}return o};
+const cleanMx=x=>{const o={};if(x&&typeof x==='object'){for(let s=0;s<3;s++){const a=x[s];if(!Array.isArray(a)||a.length<4)continue;const b=DEF_MX[s].slice();for(let i=0;i<a.length;i++){if(i>=4&&!mxNum(a[i]))continue;if(i<4&&!DEF_MX[s][i])continue;const n=mxNum(a[i]);if(n!==null)b[i]=n}o[s]=b}}return o};
+const cleanCols=x=>{const o={order:[],names:{}};if(!x||typeof x!=='object')return o;
+ if(Array.isArray(x.order))x.order.forEach(v=>{const n=Math.round(+v);if(isFinite(n)&&n>=0&&n<12&&o.order.indexOf(n)<0)o.order.push(n)});
+ if(x.names&&typeof x.names==='object')Object.keys(x.names).forEach(k=>{const n=Math.round(+k);if(isFinite(n)&&n>=0&&n<12&&typeof x.names[k]==='string'&&x.names[k].trim())o.names[n]=x.names[k].slice(0,24)});
+ return o};
 const cleanEx=x=>{const o={};if(x&&typeof x==='object'){for(let s=0;s<3;s++){const n=mxNum(x[s]);if(n!==null)o[s]=n}}return o};
 function wrap(o){
  if(!o||typeof o!=='object')return null;
@@ -803,6 +814,7 @@ function wrap(o){
   if(typeof x.grade==='string')cl.grade=x.grade;
   if(x.sec!==undefined&&x.sec!==null)cl.sec=String(x.sec);
   if(x.extra)cl.extra=true;
+  if(x.cols&&typeof x.cols==='object'){const cc=cleanCols(x.cols);if(cc.order.length)cl.cols=cc}
   if(x.nx&&typeof x.nx==='object'){cl.nx={};Object.keys(x.nx).forEach(k=>{if(x.nx[k])cl.nx[k]=true})}
   out.c.push(cl)});
  if(!out.c.length)out.c.push(fresh('صف 1'));
@@ -829,7 +841,18 @@ const exNow=()=>{const n=mxNum(D.ex&&D.ex[stage]);return n===null?15:n};
 const etNow=()=>{const n=exNow();return STAGE[stage].examSum?n*2:n};
 const setMx=(i,val)=>{const m=mxNow().slice();m[i]=val;D.mx=D.mx||{};D.mx[stage]=m};
 const setEx=val=>{D.ex=D.ex||{};D.ex[stage]=val};
-const conf=()=>{const s=STAGE[stage];return {cols:s.weekCols,max:mxNow()}};
+const DEF_CN=['واجب','حصة','تقييم','مواظبة'];
+const secCfg=()=>{
+ if(stage!==2)return null;
+ if(!d.cols||!Array.isArray(d.cols.order)||!d.cols.order.length)d.cols={order:STAGE[2].weekCols.slice(),names:{}};
+ if(!d.cols.names)d.cols.names={};
+ return d.cols};
+const colOrder=()=>{const c=secCfg();return c?c.order:STAGE[stage].weekCols};
+const colName=c=>{const s=secCfg(),nm=s&&s.names[c];return nm||DEF_CN[c]||('عمود '+(c+1))};
+const mxOf=c=>{const m=mxNow(),n=m[c];return (n===undefined||n===null)?10:n};
+const avgSlots=()=>stage===2?colOrder().slice():STAGE[stage].avgCols.slice();
+const avgNames=()=>avgSlots().map(colName);
+const conf=()=>{const cols=colOrder().slice(),max=mxNow().slice();cols.forEach(c=>{if(max[c]===undefined)max[c]=10});return {cols,max}};
 const eff=(k,x)=>{const y=STAGE[stage].blankHour?[x[0],'',x[2],x[3]]:x;return d.nx&&d.nx[k]?[y[0],y[1],'',y[3]]:y};
 const r2=x=>Math.round(x*100)/100,show=x=>x===null||x===undefined?'':dig(typeof x==='number'?String(r2(x)):String(x));
 const num=x=>x==='غ'?0:+x;
@@ -838,7 +861,7 @@ const row=(k,i)=>d.w[k+'-'+i]||['','','',''];
 const total=r=>r.every(x=>x==='')?null:r2(r.reduce((a,x)=>a+num(x),0));
 function calc(i){
  const rs=[];for(let k=0;k<16;k++){const r=eff(k,row(k,i));if(total(r)!==null&&!(d.nx&&d.nx[k]))rs.push({k,r})}
- const it=STAGE[stage].avgCols.map(c=>{const l=c===2?rs.filter(o=>!(d.nx&&d.nx[o.k])):rs;return l.length?r2(l.reduce((a,o)=>a+num(o.r[c]),0)/l.length):null});
+ const it=avgSlots().map(c=>{const l=c===2?rs.filter(o=>!(d.nx&&d.nx[o.k])):rs;return l.length?r2(l.reduce((a,o)=>a+num(o.r[c]),0)/l.length):null});
  const sum=it.every(x=>x!==null)?r2(it.reduce((a,b)=>a+b,0)):null,e=d.e[i]||['',''];
  const ex=e[0]!==''&&e[1]!==''?(STAGE[stage].examSum?r2(num(e[0])+num(e[1])):r2((num(e[0])+num(e[1]))/2)):null;
  return {it,sum,ex,all:sum!==null&&ex!==null?r2(sum+ex):null}}
@@ -965,12 +988,27 @@ function render(){
   t.classList.add('week');if(cols.length===4)t.classList.add('w4');
   const off=!!(d.nx&&d.nx[v]);
   band('الأسبوع '+ORD[v],cols.length+3);
-  tr(['م','اسم الطالب',...cols.map(c=>thEl('el e'+c,chip(ELEM_KIND[c],names[c]))),'المجموع'],1);
+  const hcell=c=>{
+   if(stage!==2)return thEl('el e'+c,chip(ELEM_KIND[c],names[c]));
+   const box=el('span');box.className='hwrap';
+   const inp=el('div');inp.className='hcol';inp.textContent=colName(c);
+   inp.contentEditable=ready?'plaintext-only':'false';
+   if(ready&&inp.contentEditable!=='plaintext-only')inp.contentEditable='true';
+   inp.setAttribute('role','textbox');inp.setAttribute('aria-label','اسم العمود');inp.title=colName(c);
+   inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();inp.blur()}};
+   inp.onblur=()=>{if(inp.textContent.trim()!==colName(c))setColName(c,inp.textContent)};
+   const del=el('button');del.type='button';del.className='hdel';del.textContent='×';
+   del.setAttribute('aria-label','شيل العمود '+colName(c));del.disabled=!ready||cols.length<=1;
+   del.onclick=()=>removeCol(c);
+   box.append(inp,del);
+   return thEl('el e'+c,box)};
+  tr(['م','اسم الطالب',...cols.map(hcell),'المجموع'],1);
   const colIn={};
-  const mxRow=tr(['','',...cols.map(c=>off&&c===2?el('span','—'):mxField(max[c],v2=>setMx(c,v2),'درجة عمود '+names[c]+' القصوى',v2=>{(colIn[c]||[]).forEach(i2=>{i2.className=(i2.value!==''&&i2.value!=='غ'&&+i2.value>v2)?'over':''});const m=mxNow(),tw=cols.reduce((a,cc)=>a+m[cc],0);mxRow.lastElementChild.textContent=dig(off?tw-m[2]:tw)})),off?week-max[2]:week],1);mxRow.className='mxrow';
+  const mxRow=tr(['','',...cols.map(c=>off&&c===2?el('span','—'):mxField(max[c],v2=>setMx(c,v2),'درجة عمود '+colName(c)+' القصوى',v2=>{(colIn[c]||[]).forEach(i2=>{i2.className=(i2.value!==''&&i2.value!=='غ'&&+i2.value>v2)?'over':''});const tw=cols.reduce((a,cc)=>a+mxOf(cc),0);mxRow.lastElementChild.textContent=dig(off?tw-mxOf(2):tw)})),off?week-max[2]:week],1);mxRow.className='mxrow';
   cols.forEach((c,k)=>{paintMap[2+k]='e'+c});
-  for(let i=0;i<d.n;i++){const r=[...row(v,i)],sum=el('b',show(total(eff(v,r))));
-   const inputs=cols.map(c=>{const x=input(r[c],()=>mxNow()[c],n=>{r[c]=n;d.w[v+'-'+i]=r;sum.textContent=show(total(eff(v,r)))},'طالب '+(i+1));if(off&&c===2){x.disabled=true;x.value='—'}(colIn[c]=colIn[c]||[]).push(x);return x});
+  const sumOf=rr=>{const e2=eff(v,rr);return total(cols.map(c=>e2[c]))};
+  for(let i=0;i<d.n;i++){const r=[...row(v,i)],sum=el('b',show(sumOf(r)));
+   const inputs=cols.map(c=>{const x=input(r[c],()=>mxOf(c),n=>{r[c]=n;d.w[v+'-'+i]=r;sum.textContent=show(sumOf(r))},'طالب '+(i+1));if(off&&c===2){x.disabled=true;x.value='—'}(colIn[c]=colIn[c]||[]).push(x);return x});
    tr([dig(i+1),nameCell(i),...inputs,sum])}
  }else if(v===EXM){
   t.classList.add('exam');
@@ -988,8 +1026,8 @@ function render(){
    tr([dig(i+1),nameCell(i),x.a,x.b,sum,avg])}
  }else{
   t.style.tableLayout='auto';t.style.setProperty('--namew','120px');t.classList.add('wide');
-  const S=STAGE[stage],items=S.avgNames,tops=S.avgCols.map(c=>max[c]),term=tops.reduce((a,b)=>a+b,0),et=etNow();
-  t.classList.add('official');
+  const S=STAGE[stage],items=avgNames(),tops=avgSlots().map(mxOf),term=tops.reduce((a,b)=>a+b,0),et=etNow();
+  t.classList.add('official');if(stage===2)t.classList.add('sec');
   const oh=officialHead(),headEl=el('div');headEl.className='official-head';
   const bd=el('div');bd.className='obadge';bd.innerHTML=BADGE_SVG;headEl.append(bd);
   const lnbox=el('div');lnbox.className='olines';headEl.append(lnbox);
@@ -1000,10 +1038,10 @@ function render(){
   headEl.append(oT);
   const oS=el('div',oh.short);oS.className='oshort';headEl.append(oS);
   const oY=el('div',oh.year);oY.className='oyear';headEl.append(oY);offHead=headEl;
-  const hth=x=>{const e2=el('th');e2.textContent=x;return e2};
+  const hth=x=>{const e2=el('th');e2.textContent=x;if(stage===2&&String(x).length>7)e2.className='wrap';return e2};
   const hth2=(L,S2)=>{const e2=el('th'),a2=el('span',L),b2=el('span',S2);a2.className='lblL';b2.className='lblS';e2.append(a2,b2);return e2};
   const hrow=tr(['م','اسم الطالب',...items].map(hth).concat([hth2('المجموع','مجموع'),hth2('اختبار ١','اختبار ١'),hth2('اختبار ٢','اختبار ٢'),hth2(S.examSum?'مجموع الاختبارين':'متوسط الاختبارين',S.examSum?'مجموع':'متوسط'),hth2('الإجمالى','إجمالى'),hth2('غياب','غياب')]),1);hrow.className='tint';
-  S.avgCols.forEach((c,k)=>{paintMap[2+k]='e'+c});[1,2,3].forEach(k=>{paintMap[2+items.length+k]='ex'});
+  avgSlots().forEach((c,k)=>{paintMap[2+k]='e'+c});[1,2,3].forEach(k=>{paintMap[2+items.length+k]='ex'});
   const mrow=el('tr');mrow.className='maxrow tint';
   mrow.append(td(''),td(''));[...tops,term,exNow(),exNow(),et,term+et].forEach(v=>mrow.append(td(el('b',dig(v)))));mrow.append(td(''));
   t.append(mrow);
@@ -1025,12 +1063,33 @@ function render(){
  else $('out').replaceChildren(t);
  $('wk').replaceChildren();
  if(isWk(v)){const l=el('label',' أسبوع بدون تقييم (مش محسوب في المتوسط)'),c=el('input');c.type='checkbox';c.style.width='24px';c.checked=!!(d.nx&&d.nx[v]);c.disabled=!ready;
-  c.onchange=()=>{(d.nx=d.nx||{})[v]=c.checked;save();render()};l.prepend(c);l.style.justifyContent='flex-start';l.style.margin='0';$('wk').replaceChildren(l)}const hint=$('mxhint');
+  c.onchange=()=>{(d.nx=d.nx||{})[v]=c.checked;save();render()};l.prepend(c);l.style.justifyContent='flex-start';l.style.margin='0';$('wk').replaceChildren(l);
+  if(stage===2&&ready){const ab=el('button');ab.type='button';ab.className='haddbtn';ab.textContent='+ زود عمود';ab.onclick=()=>addCol();$('wk').append(ab)}}const hint=$('mxhint');
  if(isWk(v)){hint.hidden=false;hint.textContent='درجة كل عمود من الرقم اللي فوق — اكتبوا الرقم اللي عايزينه (من '+dig(1)+' لـ '+dig(MX_LIMIT)+')'}
  else if(v===EXM){hint.hidden=false;hint.textContent='درجة الاختبار الواحد من الرقم اللي فوق — اكتبوا الرقم اللي عايزينه (من '+dig(1)+' لـ '+dig(MX_LIMIT)+')'}
  else if(v===AVG){hint.hidden=false;hint.textContent='صف «الدرجة» = أقصى درجة لكل عنصر في المرحلة دي، وبتتحدد من كشف الأسبوع'}
  else hint.hidden=true;
  $('cnt').value=cntTouched?String(d.n):'';$('cnt').disabled=!ready}
+function setColName(c,v){
+ const cfg=secCfg();if(!cfg)return;
+ const t=String(v==null?'':v).trim().slice(0,24);
+ cfg.names[c]=t||DEF_CN[c]||('عمود '+(c+1));
+ save();try{render()}catch(e){}}
+function addCol(){
+ const cfg=secCfg();if(!cfg)return;
+ const used={};cfg.order.forEach(c=>used[c]=1);
+ let s=0;while(used[s]&&s<12)s++;
+ if(s>=12)return;
+ cfg.order.push(s);
+ if(!cfg.names[s])cfg.names[s]=DEF_CN[s]||('عمود '+dig(cfg.order.length));
+ const m=mxNow().slice();
+ if(m[s]===undefined||!m[s])m[s]=10;
+ D.mx=D.mx||{};D.mx[stage]=m;
+ save();try{render()}catch(e){}}
+function removeCol(c){
+ const cfg=secCfg();if(!cfg||cfg.order.length<=1)return;
+ cfg.order=cfg.order.filter(x=>x!==c);
+ save();try{render()}catch(e){}}
 function save(){
  D.t=Date.now();let ok=true;
  try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){ok=false}
@@ -1077,9 +1136,9 @@ const logo=$('logo');logo.src='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAYA
 const ELC={e0:{bg:'#cdf2e0',ink:'#0a6047',tint:'#f1fbf6',ic:'hw'},e1:{bg:'#cfe9fb',ink:'#124f79',tint:'#f0f8fe',ic:'cw'},e2:{bg:'#e7d9fc',ink:'#4a2885',tint:'#f8f2fe',ic:'as'},e3:{bg:'#ffd9e9',ink:'#9c1d58',tint:'#fff3f8',ic:'at'},ex:{bg:'#fbe6b8',ink:'#7d5200',tint:'#fdf8ea',ic:'ex'}};
 const ICP={hw:'M6 3h9l4 4v14H6zM15 3v4h4M9 13h6M9 17h4',cw:'M3 4h18v12H3zM8 20h8M12 16v4M7 8h5M7 11h3',as:'M5 4h14v17H5zM9 4V2h6v2M8.5 12.5l2.5 2.5 4.5-5',at:'M3 5h18v16H3zM8 3v4M16 3v4M3 10h18M9 15l2 2 4-4',ex:'M12 3l2.6 5.4 5.9.8-4.3 4.2 1 5.9-5.2-2.8-5.2 2.8 1-5.9-4.3-4.2 5.9-.8z'};
 function sheetRows(){
- const S=STAGE[stage],items=S.avgNames,mxA=mxNow(),colsMax=S.avgCols.map(c=>mxA[c]),term=colsMax.reduce((a,b)=>a+b,0),em=exNow(),etA=etNow();
+ const S=STAGE[stage],items=avgNames(),colsMax=avgSlots().map(mxOf),term=colsMax.reduce((a,b)=>a+b,0),em=exNow(),etA=etNow();
  const head=['م','اسم الطالب',...items,'المجموع','اختبار ١','اختبار ٢',S.examSum?'مجموع':'متوسط','الإجمالى','غياب'];
- const kinds=['n','n',...S.avgCols.map(c=>'e'+c),'n','ex','ex','ex','n','n'];
+ const kinds=['n','n',...avgSlots().map(c=>'e'+c),'n','ex','ex','ex','n','n'];
  const tops=[...colsMax,term,em,em,etA,term+etA];
  const rows=[];for(let i=0;i<d.n;i++){const c=calc(i),e=d.e[i]||['',''];rows.push([i+1,(d.nm&&d.nm[i])||'',...c.it.map(show),show(c.sum),dig(e[0]),dig(e[1]),show(c.ex),show(c.all),dig(d.ab[i]||'')])}
  const NR=Math.max(36,d.n);for(let i=d.n;i<NR;i++){const r=[dig(i+1)];for(let k=1;k<head.length;k++)r.push('');rows.push(r)}
@@ -1533,7 +1592,7 @@ load();
 })();
 </script>
 <script>
-/* ---------- v44: رصد الدرجات بالصوت ---------- */
+/* ---------- v46: رصد الدرجات بالصوت في أي كشف ---------- */
 (function(){
 'use strict';
 var q=function(id){return document.getElementById(id)};
@@ -1551,18 +1610,6 @@ var ONES={'صفر':0,'واحد':1,'واحده':1,'اتنين':2,'اثنين':2,'
  'تلتاشر':13,'اربعتاشر':14,'خمستاشر':15,'ستاشر':16,'سبعتاشر':17,'تمنتاشر':18,'تسعتاشر':19,'عشرين':20,
  'تلاتين':30,'ثلاثين':30,'اربعين':40,'خمسين':50,'ستين':60,'سبعين':70,'تمانين':80,'ثمانين':80,'تسعين':90,
  'مئه':100,'ميه':100};
-var COLS=[['واجب','الواجب','واجبه','الواجبه'],
-          ['حصه','الحصه','حصة','الحصة'],
-          ['تقييم','التقييم','تقيم','التقيم'],
-          ['مواظبه','المواظبه','مواظبة','حضور','الحضور']];
-var CNAMES=['واجب','حصة','تقييم','مواظبة'];
-var CWORD={};
-(function(){for(var c=0;c<COLS.length;c++)for(var k=0;k<COLS[c].length;k++)CWORD[vnorm(COLS[c][k])]=c})();
-var OTHER={'اختبار':1,'الاختبار':1,'اختبارات':1,'غياب':1,'الغياب':1,'مجموع':1,'المجموع':1,
- 'متوسط':1,'المتوسط':1,'درجه':1,'الدرجه':1,'درجات':1};
-var FILL={'الطالب':1,'الطالبه':1,'اسمه':1,'اسمها':1,'الاسم':1,'رصد':1,'سجل':1,'حط':1,'خلي':1,
- 'يعني':1,'كمان':1,'في':1,'ف':1,'ب':1,'و':1,'ده':1,'دي':1,'علي':1,'لو':1,'سمعت':1,'اكتب':1,'ال':1};
-
 function numAt(tok,i){
  var t=tok[i];if(!t)return null;
  if(/^\d+$/.test(t))return {n:+t,len:1};
@@ -1575,66 +1622,189 @@ function numAt(tok,i){
  }
  return {n:n,len:len};
 }
+/* the words she says for a column, and what column they mean */
+var SYN={'حصه':'حصه','حصص':'حصه','واجب':'واجب','واجبات':'واجب',
+ 'تقييم':'تقييم','تقيم':'تقييم','مواظبه':'مواظبه','مواضبه':'مواظبه','حضور':'مواظبه',
+ 'غياب':'غياب','غيبه':'غياب','مجموع':'مجموع','متوسط':'متوسط','معدل':'متوسط',
+ 'اجمالي':'اجمالي','اجمالى':'اجمالي','اختبار':'اختبار','اختبارات':'اختبار',
+ 'درجه':'درجه','درجات':'درجه','نهائي':'نهائي','نهائى':'نهائي'};
+var FILL={'الطالب':1,'الطالبه':1,'اسمه':1,'اسمها':1,'الاسم':1,'رصد':1,'سجل':1,'حط':1,'خلي':1,
+ 'يعني':1,'كمان':1,'في':1,'ف':1,'ب':1,'و':1,'ده':1,'دي':1,'علي':1,'لو':1,'سمعت':1,'اكتب':1,'ال':1,
+ 'باسم':1,'بتاع':1,'بتاعت':1,'عايز':1,'عاوز':1,'اضف':1,'زود':1};
+var MARK={'رقم':1,'نمره':1,'صف':1,'طالب':1,'الطالب':1};
+var ORD1={'1':1,'واحد':1,'اول':1,'اولي':1,'الاول':1,'الاولي':1,'الاوله':1};
+var ORD2={'2':2,'تاني':2,'ثاني':2,'الثاني':2,'تانيه':2,'الثانيه':2,'اتنين':2,'اثنين':2,'اتنان':2};
 
-function parse(text){
- var toks=vnorm(text).split(' ').filter(Boolean),kw=[],unknown=[],i;
- for(i=0;i<toks.length;i++){
-  var tk=toks[i];
-  var tk2=(tk.charAt(0)==='و'&&tk.length>2&&CWORD[tk.slice(1)]!==undefined)?tk.slice(1):tk;
-  if(CWORD[tk2]!==undefined){kw.push({i:i,col:CWORD[tk2]});continue}
-  var tk3=(tk.charAt(0)==='و'&&tk.length>2&&OTHER[tk.slice(1)])?tk.slice(1):tk;
-  if(OTHER[tk3])unknown.push(tk3);
+/* ---------- what is on the screen right now ---------- */
+function table(){var o=q('out');return o?o.querySelector('table.sheet'):null}
+function headRow(t){
+ if(!t)return null;
+ for(var i=0;i<t.rows.length;i++){var r=t.rows[i];if(r.cells.length&&r.cells[0].tagName==='TH')return r}
+ return null}
+function colLabels(t){
+ var hr=headRow(t),out=[];
+ if(!hr)return out;
+ for(var i=0;i<hr.cells.length;i++){
+  var c=hr.cells[i],hi=c.querySelector('.hcol'),l=c.querySelector('.lblL')||c,
+      txt=(hi?hi.textContent:(l.textContent||'')).replace(/\s+/g,' ').trim();
+  out.push({i:i,label:txt,norm:vnorm(txt)});
  }
- var stop=kw.length?kw[0].i:toks.length,nameToks=[],j;
- for(j=0;j<stop;j++){
-  var t=toks[j];
-  if(FILL[t])continue;
-  if(numAt(toks,j))continue;
-  nameToks.push(t);
+ return out}
+function students(t){
+ var out=[],n=0;
+ if(!t)return out;
+ for(var i=0;i<t.rows.length;i++){
+  var r=t.rows[i],nm=r.querySelector('input.nm');
+  if(!nm)continue;
+  out.push({i:n,row:r,name:nm.value||'',num:n+1});
+  n++;
  }
- var fields=[],notes=[],seen={},k;
- for(k=0;k<kw.length;k++){
-  var kk=kw[k];
-  if(seen[kk.col]!==undefined)continue;
-  var got=numAt(toks,kk.i+1);
-  if(!got){
-   var back=numAt(toks,kk.i-1);
-   if(back&&!(back.len>1&&kk.i-1>0))got=back;
+ return out}
+function nameHit(w,sts){
+ w=String(w||'').replace(/^ال/,'');if(!w)return false;
+ var f=[w];if(w.charAt(0)==='و'&&w.length>2)f.push(w.slice(1));
+ return sts.some(function(s){return nmToks(s.name).some(function(x){return f.some(function(y){return x===y||x.indexOf(y)===0||y.indexOf(x)===0})})})}
+function writable(t,ci){
+ for(var i=0;i<t.rows.length;i++){
+  var c=t.rows[i].cells[ci];if(!c)continue;
+  var inp=c.querySelector('input:not(.nm):not(.mx)');
+  if(inp&&!inp.disabled)return true;
+ }
+ return false}
+function pickCol(labels,t,word,ord,minScore){
+ var hits=[];
+ labels.forEach(function(c){
+  var n=c.norm.replace(/^ال/,''),score=0;
+  if(n===word)score=4;
+  else if(n.indexOf(word)===0)score=3;
+  else if(n.indexOf(word)>0)score=2;
+  else if(n.length>=3&&word.indexOf(n)===0)score=2;
+  if(!score)return;
+  if(word==='اختبار'){
+   var m=n.match(/[0-9]+/);
+   if(ord){if(!m||+m[0]!==ord)return;score+=1}
   }
-  if(!got){notes.push('مسمعتش درجة لـ '+CNAMES[kk.col]);continue}
-  seen[kk.col]=1;
-  fields.push({c:kk.col,label:CNAMES[kk.col],value:got.n});
+  hits.push({col:c,score:score,ok:writable(t,c.i)});
+ });
+ if(minScore)hits=hits.filter(function(h){return h.score>=minScore});
+ if(!hits.length)return null;
+ hits.sort(function(a,b){return (b.score-a.score)||((b.ok?1:0)-(a.ok?1:0))});
+ var top=hits.filter(function(h){return h.score===hits[0].score});
+ if(top.length>1&&!ord&&word==='اختبار'){
+  var ords=top.map(function(h){return (h.col.norm.match(/[0-9]+/)||[''])[0]}).filter(Boolean);
+  if(ords.length>1)return {ambiguous:true,labels:top.map(function(h){return h.col.label})};
  }
- return {text:text,toks:toks,nameToks:nameToks,fields:fields,notes:notes,unknown:unknown};
-}
+ return top[0].col}
 
-function matchName(toks){
- var spoken=toks.filter(function(t){return t&&t.length>1});
+/* ---------- names ---------- */
+function nmToks(nm){return vnorm(nm).split(' ').filter(Boolean).map(function(w){return w.replace(/^ال/,'')})}
+function matchName(toks,sts){
+ var spoken=toks.map(function(t){return String(t||'').replace(/^ال/,'')}).filter(function(t){return t&&t.length>1});
+ var formsOf=function(w){var f=[w];if(w.charAt(0)==='و'&&w.length>2)f.push(w.slice(1));return f};
  if(!spoken.length)return {best:null,cands:[]};
- var out=[],i;
- for(i=0;i<(d.n||0);i++){
-  var nm=(d.nm&&d.nm[i])||'';
-  if(!nm.trim())continue;
-  var nt=vnorm(nm).split(' ').filter(Boolean);
-  if(!nt.length)continue;
+ var out=[];
+ sts.forEach(function(s){
+  var nt=nmToks(s.name);if(!nt.length)return;
   var hits=0;
   spoken.forEach(function(w){
-   if(nt.indexOf(w)>=0){hits+=1;return}
-   var part=nt.some(function(x){return x.indexOf(w)===0||w.indexOf(x)===0});
-   if(part)hits+=0.75;
+   var fm=formsOf(w);
+   if(fm.some(function(x){return nt.indexOf(x)>=0})){hits+=1;return}
+   if(nt.some(function(x){return fm.some(function(y){return x.indexOf(y)===0||y.indexOf(x)===0})}))hits+=0.8;
   });
-  var score=hits/spoken.length;
-  if(nt[0]===spoken[0])score+=0.5;
-  else if(nt[0].indexOf(spoken[0])===0||spoken[0].indexOf(nt[0])===0)score+=0.25;
-  if(score>=0.5)out.push({i:i,name:nm,score:score});
- }
+  var score=hits/spoken.length,f0=formsOf(spoken[0]);
+  if(f0.indexOf(nt[0])>=0)score+=0.5;
+  else if(f0.some(function(x){return nt[0].indexOf(x)===0||x.indexOf(nt[0])===0}))score+=0.3;
+  if(score>=0.5)out.push({i:s.i,name:s.name,num:s.num,row:s.row,score:score});
+ });
  out.sort(function(a,b){return b.score-a.score});
  var best=out[0]||null,cands=[];
  if(best){
   cands=out.filter(function(o){return o.score>=best.score-0.25}).slice(0,4);
   if(cands.length>1&&(best.score-cands[1].score)<0.3)best=null;
  }
- return {best:best,cands:cands};
+ return {best:best,cands:cands}}
+
+/* ---------- the parse ---------- */
+function parse(text){
+ var toks=vnorm(text).split(' ').filter(Boolean);
+ var t=table(),labels=t?colLabels(t):[],sts=t?students(t):[];
+ var groups=[],cur={nameToks:[],ref:null,fields:[],notes:[]},pend=[],i;
+ function push(){groups.push(cur);cur={nameToks:[],ref:null,fields:[],notes:[]}}
+ function nameUp(){if(cur.fields.length&&pend.length){push();cur.nameToks=pend.slice();pend=[]}
+  else if(pend.length&&!cur.nameToks.length){cur.nameToks=pend.slice();pend=[]}}
+ function field(col,at){
+  nameUp();
+  var g=numAt(toks,at);
+  if(!g){cur.notes.push('مسمعتش درجة لـ '+col.label);return 0}
+  cur.fields.push({ci:col.i,label:col.label,value:g.n});
+  return g.len}
+ function labelAt(k){return labels[k].norm.replace(/^ال/,'')}
+ for(i=0;i<toks.length;i++){
+  var tk=toks[i],bare=tk;
+  if(tk.charAt(0)==='و'&&tk.length>2){var rest0=tk.slice(1);
+   if(SYN[rest0.replace(/^ال/,'')]||MARK[rest0]||FILL[rest0]||ONES[rest0]!==undefined||/^\d+$/.test(rest0))bare=rest0;}
+  if(MARK[tk]||MARK[bare]){
+   var g1=numAt(toks,i+1);
+   if(g1&&g1.n>=1&&g1.n<=sts.length){cur.ref=g1.n;i+=g1.len;continue}
+   if(tk==='الطالب'||tk==='طالب'||bare==='طالب')continue;
+  }
+  /* a column she renamed may be more than one word: «أعمال السنة» */
+  var mw=null,mwlen=1;
+  for(var L=Math.min(3,toks.length-i);L>=2;L--){
+   var jn=vnorm(toks.slice(i,i+L).join(' ')).replace(/^ال/,'');
+   if(!jn)continue;
+   for(var q=0;q<labels.length;q++){if(labelAt(q)===jn){mw=labels[q];mwlen=L;break}}
+   if(mw)break;
+  }
+  if(mw){i+=mwlen-1;i+=field(mw,i+1);continue}
+  var cw=SYN[bare.replace(/^ال/,'')]||null,col=null;
+  if(cw){
+   var ord=null;
+   if(cw==='اختبار'){
+    var nx=vnorm(toks[i+1]||'').replace(/^ال/,'');
+    if(ORD1[nx])ord=1;else if(ORD2[nx])ord=2;
+    if(ord)i+=1;
+   }
+   col=pickCol(labels,t,cw,ord);
+   if(!col){cur.notes.push('الكشف اللي مفتوح مفيهوش عمود «'+bare+'»');continue}
+  }else if(bare.length>2&&!FILL[bare]&&!/^\d+$/.test(bare)){
+   var dl=vnorm(bare).replace(/^ال/,'');
+   if(dl.length>2){var dc=pickCol(labels,t,dl,null,3);if(dc&&!dc.ambiguous)col=dc}
+  }
+  if(col){
+   if(col.ambiguous){cur.notes.push('في أكتر من عمود «'+bare+'» — قول «'+bare+' واحد» أو «'+bare+' اتنين»');continue}
+   i+=field(col,i+1);
+   continue;
+  }
+  if(FILL[bare])continue;
+  if(/^\d+$/.test(bare))continue;
+  var nxt=numAt(toks,i+1);
+  if(nxt&&!nameHit(bare,sts)){
+   cur.notes.push('الكشف اللي مفتوح مفيهوش عمود «'+bare+'»');
+   i+=nxt.len;continue;
+  }
+  pend.push(bare);
+ }
+ if(pend.length&&!cur.nameToks.length)cur.nameToks=pend.slice();
+ if(cur.fields.length||cur.nameToks.length||cur.ref||cur.notes.length)push();
+ groups.forEach(function(g){
+  g.cands=[];g.best=null;
+  if(g.ref){
+   var s=sts[g.ref-1];
+   if(s){
+    g.best={i:s.i,name:s.name||('صف '+s.num),num:s.num,row:s.row};
+    if(!g.fields.length)g.notes.push('قول اسم العمود والدرجة');
+    return;
+   }
+   g.notes.push('مفيش طالب رقم '+g.ref+' في الكشف ده');return;
+  }
+  if(!g.nameToks.length)g.notes.push('قول اسم الطالب أو رقمه في الكشف');
+  var m=matchName(g.nameToks,sts);
+  g.best=m.best;g.cands=m.cands;
+  if(!g.best&&!g.cands.length&&g.nameToks.length)g.notes.push('مش لاقي الطالب ده في الكشف');
+  if(g.best&&!g.fields.length)g.notes.push('قول اسم العمود والدرجة');
+ });
+ return {text:text,groups:groups,labels:labels,students:sts};
 }
 
 /* ---------- the engine ---------- */
@@ -1697,20 +1867,15 @@ function listen(){
 function finish(text){
  setListening(false);
  var p=parse(text);
- var m=matchName(p.nameToks);
- var max=mxNow(),cols=STAGE[stage].weekCols;
- var fields=[],notes=p.notes.slice();
- p.fields.forEach(function(f){
-  if(cols.indexOf(f.c)<0){notes.push('الصف ده مفيهوش عمود «'+f.label+'»');return}
-  if(f.value>max[f.c]){notes.push('درجة '+f.label+' من '+max[f.c]);return}
-  fields.push(f);
- });
- if(p.unknown.length){
-  var u={};p.unknown.forEach(function(w){u[w]=1});
-  notes.push('مفيش عمود بالاسم ده في كشف الأسبوع');
+ V.res={text:text,p:p};
+ var ready=p.groups.filter(function(g){return g.best&&g.fields.length}).length;
+ if(!p.groups.length){
+  say('مسمعتش عمود ودرجة. قول مثلا «أميرة حصة خمسة وواجب أربعة»',true);
+ }else if(!ready){
+  say('شوف اللي سمعته وعدّل لو محتاج');
+ }else{
+  say('شوف اللي سمعته وعدّل لو محتاج');
  }
- V.res={text:text,heard:text,best:m.best,cands:m.cands,fields:fields,notes:notes};
- say(fields.length?'شوف اللي سمعته وعدّله لو محتاج':'مسمعتش درجات، جرّب تقول «حصة خمسة»');
  renderRes();
 }
 
@@ -1720,58 +1885,82 @@ function renderRes(){
  var r=V.res;
  if(!r){box.hidden=true;q('vOk').disabled=true;q('vNote').hidden=true;return}
  box.hidden=false;
- var line=document.createElement('div');line.className='vline';
- if(r.best){
-  line.textContent='الطالب: '+r.best.name+' (صف '+(r.best.i+1)+')';
- }else if(r.cands.length){
-  line.textContent='مش متأكد مين الطالب. اختار:';
- }else{
-  line.textContent='مش لاقي الطالب في الفصل ده';
- }
- box.appendChild(line);
- if(!r.best&&r.cands.length){
-  var wrap=document.createElement('div');wrap.className='vcands';
-  r.cands.forEach(function(c){
-   var b=document.createElement('button');b.type='button';b.className='vcand';
-   b.textContent=c.name+' — صف '+(c.i+1);
-   b.onclick=function(){V.res.best=c;V.res.cands=[];renderRes()};
-   wrap.appendChild(b);
-  });
-  box.appendChild(wrap);
- }
- if(r.fields.length){
-  var chips=document.createElement('div');chips.className='vchips';
-  r.fields.forEach(function(f){
-   var s=document.createElement('span');s.className='vchip';
-   s.textContent=f.label+' '+f.value;
-   chips.appendChild(s);
-  });
-  box.appendChild(chips);
- }
- var note=q('vNote');
- note.innerHTML='';
- if(r.notes.length){
+ var p=r.p,anyReady=false;
+ p.groups.forEach(function(g){
+  var block=document.createElement('div');block.className='vline';
+  if(g.best){
+   anyReady=anyReady||!!g.fields.length;
+   block.textContent='الطالب: '+(g.best.name||('صف '+g.best.num))+' (صف '+g.best.num+')';
+  }else if(g.cands.length){
+   block.textContent='مش متأكد مين الطالب. اختار:';
+  }else{
+   block.textContent='مش لاقي الطالب في الكشف ده';
+  }
+  box.appendChild(block);
+  if(!g.best&&g.cands.length){
+   var wrap=document.createElement('div');wrap.className='vcands';
+   g.cands.forEach(function(c){
+    var b=document.createElement('button');b.type='button';b.className='vcand';
+    b.textContent=(c.name||('صف '+c.num))+' — صف '+c.num;
+    b.onclick=function(){g.best=c;g.cands=[];renderRes()};
+    wrap.appendChild(b);
+   });
+   box.appendChild(wrap);
+  }
+  if(g.fields.length){
+   var chips=document.createElement('div');chips.className='vchips';
+   g.fields.forEach(function(f){
+    var s=document.createElement('span');s.className='vchip';
+    s.textContent=f.label+' '+f.value;
+    chips.appendChild(s);
+   });
+   box.appendChild(chips);
+  }
+ });
+ var note=q('vNote');note.innerHTML='';
+ var notes=[];
+ p.groups.forEach(function(g){g.notes.forEach(function(t){notes.push(t)})});
+ if(notes.length){
   note.hidden=false;
-  r.notes.forEach(function(t){var p=document.createElement('p');p.textContent=t;note.appendChild(p)});
+  notes.forEach(function(t){var e=document.createElement('p');e.textContent=t;note.appendChild(e)});
  }else note.hidden=true;
- q('vOk').disabled=!(r.best&&r.fields.length);
- q('vOk').textContent=r.best&&r.fields.length?'تمام، سجّل':'تمام، سجّل';
+ q('vOk').disabled=!anyReady;
+ q('vOk').textContent='تمام، سجّل';
 }
 
 function apply(){
  var r=V.res;
- if(!r||!r.best||!r.fields.length)return;
- var i=r.best.i,cur=row(v,i),arr=[];
- for(var k=0;k<4;k++)arr.push(cur[k]===undefined?'':cur[k]);
- r.fields.forEach(function(f){arr[f.c]=String(f.value)});
- d.w[v+'-'+i]=arr;
- save();
- var done=r.fields.map(function(f){return f.label+' '+f.value}).join('، ');
- say('اتسجل لـ '+r.best.name+' — '+done);
- V.res=null;
- q('vRes').innerHTML='';q('vRes').hidden=true;q('vNote').hidden=true;
- q('vOk').disabled=true;
+ if(!r)return;
+ var done=[],bad=[];
+ r.p.groups.forEach(function(g){
+  if(!g.best||!g.fields.length)return;
+  var ok=[];
+  g.fields.forEach(function(f){
+   var cell=g.best.row.cells[f.ci];
+   var inp=cell?cell.querySelector('input:not(.nm):not(.mx)'):null;
+   if(!inp||inp.disabled){
+    bad.push('«'+f.label+'» مش بيتكتب فيه في الكشف ده'+(cell&&/\d/.test(cell.textContent)?' — بيتحسب لوحده':''));
+    return;
+   }
+   inp.value=String(f.value);
+   inp.dispatchEvent(new Event('input',{bubbles:true}));
+   if(String(inp.value).trim()===''){bad.push('«'+f.label+'» أكبر من الدرجة القصوى')}
+   else ok.push(f);
+  });
+  if(ok.length)done.push((g.best.name||('صف '+g.best.num))+' — '+ok.map(function(f){return f.label+' '+f.value}).join('، '));
+ });
+ if(!done.length&&!bad.length)return;
  try{render()}catch(e){}
+ if(done.length)say('اتسجل: '+done.join(' | '),false);
+ else say('معرفتش أسجّل حاجة',true);
+ var note=q('vNote');note.innerHTML='';
+ if(bad.length){
+  note.hidden=false;
+  bad.forEach(function(t){var e=document.createElement('p');e.textContent=t;note.appendChild(e)});
+ }else note.hidden=true;
+ V.res=null;
+ q('vRes').innerHTML='';q('vRes').hidden=true;
+ q('vOk').disabled=true;
  try{if(navigator.vibrate)navigator.vibrate(30)}catch(e){}
 }
 
@@ -1784,7 +1973,7 @@ function open(){
  q('vNote').hidden=true;q('vNote').innerHTML='';
  q('vOk').disabled=true;
  var e=engine();
- say(e?'دوس على المايك واتكلم: اسم الطالب وبعده الدرجات':'المايك مش شغال هنا. افتح التطبيق من كروم أو من تطبيق Grades.',!e);
+ say(e?'دوس على المايك واتكلم: اسم الطالب أو رقمه في الكشف، وبعده اسم العمود والدرجة':'المايك مش شغال هنا. افتح التطبيق من كروم أو من تطبيق Grades.',!e);
 }
 function close(){
  var p=q('voice');if(!p)return;
@@ -1810,13 +1999,14 @@ function wire(){
 function syncFab(){
  var fab=q('micFab');if(!fab)return;
  var show=false;
- try{show=ready&&allPicked()&&isWk(v)}catch(e){show=false}
+ try{show=ready&&allPicked()&&!!table()}catch(e){show=false}
  fab.hidden=!show;
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',wire);
 else wire();
 window.__voiceSync=syncFab;
 window.__voiceParse=function(t){return parse(t)};
+window.__voiceState=function(){return V.res};
 })();
 </script>
 
