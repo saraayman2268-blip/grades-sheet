@@ -718,6 +718,144 @@ body.voicing #micFab{display:none}
 #vc{margin:-4px auto 10px;text-align:center;font:800 12.5px/1.6 Cairo,Tahoma,sans-serif;color:var(--mute)}
 #vc b{color:var(--main);font-size:14.5px}
 :root[data-mode=dark] #vc b{color:#ffb8d9}
+
+/* ============================================================
+   v54 — type pass: one type scale for the whole app, and every
+   sheet sized from its own labels so nothing clips or overflows.
+   ============================================================ */
+
+/* --- 1. the scale: seven steps, phone first, one step up on a laptop --- */
+:root{
+  --t-2xs:10px; --t-xs:11px; --t-sm:12px; --t-md:13px;
+  --t-base:14px; --t-lg:15px; --t-xl:17px; --t-2xl:20px;
+  --fs-h:11px;   /* sheet header cell   */
+  --fs-c:13px;   /* sheet body cell     */
+  --fs-nm:12.5px;/* student name field  */
+  --rh:40px;     /* sheet row height    */
+}
+@media (min-width:820px){
+  :root{
+    --t-2xs:11px; --t-xs:12px; --t-sm:13px; --t-md:14px;
+    --t-base:15px; --t-lg:16px; --t-xl:18px; --t-2xl:22px;
+    --fs-h:13px; --fs-c:15px; --fs-nm:14px; --rh:46px;
+  }
+}
+/* one family everywhere, and never a size outside the scale */
+body,input,select,button,textarea,.sheet,.sheet th,.sheet td,.sheet caption,
+.sheet input,.sheet select,.official-head,.mrow,.bkrow,.pick,.ptile,
+#guide,#setup,#voice,.pdfmini{font-family:Cairo,Tahoma,sans-serif}
+
+/* --- 2. every text element on its scale step --- */
+header .by{font-size:var(--t-base);line-height:1.6}
+header .by small{font-size:var(--t-sm);line-height:1.65}
+#vc{font-size:var(--t-sm);line-height:1.7}
+#vc b{font-size:var(--t-md)}
+#prof{font-size:var(--t-sm);line-height:1.75}
+.pick .pl{font-size:var(--t-xs);line-height:1.62}
+.pick .pv{font-size:var(--t-base);line-height:1.8}
+@media (max-width:340px){.pick .pv{font-size:var(--t-sm)}}
+.cntbox .pl{font-size:var(--t-xs);line-height:1.35}
+.cntbox #cnt{font-size:var(--t-base)}
+#st{font-size:var(--t-sm)}
+#mxhint{font-size:var(--t-sm)}
+#wk label{font-size:var(--t-md)}
+#upd{font-size:var(--t-sm)}
+table.sheet caption.band{font-size:var(--t-md)}
+#out .start>b{font-size:var(--t-lg)}
+#out .start>p{font-size:var(--t-md)}
+#out .srow{font-size:var(--t-md)}
+#out .srow .sv{font-size:var(--t-sm)}
+
+/* the official paper header: one step per line, in reading order */
+.official-head .oline{font-size:var(--t-sm);line-height:1.6}
+.official-head .otitle{font-size:var(--t-sm);line-height:1.55}
+.official-head .oshort{font-size:var(--t-xl);line-height:1.35}
+.official-head .oyear{font-size:var(--t-xs);line-height:1.5}
+
+/* buttons and panels */
+.pdfmini{font-size:var(--t-base)}
+#help,#install,#share{font-size:var(--t-base)}
+.mrow{font-size:var(--t-base)}
+.mhead b{font-size:var(--t-xl)}
+.bkhead b{font-size:var(--t-xl)}
+.bkrow{font-size:var(--t-base)}
+.bkmsg{font-size:var(--t-sm)}
+.bksum{font-size:var(--t-md)}
+#pick .phead b{font-size:var(--t-lg)}
+#pick .ptile b{font-size:var(--t-xl)}
+#pick .ptile small{font-size:var(--t-2xs)}
+#pick .ptile.wide b{font-size:var(--t-md)}
+#setup .shead b{font-size:var(--t-2xl)}
+#setup .shead small{font-size:var(--t-sm)}
+#setup .sf>span{font-size:var(--t-sm)}
+#setup .sf input{font-size:var(--t-base)}
+#setup .sf input::placeholder{font-size:var(--t-md)}
+#setup .seg button{font-size:var(--t-lg)}
+#setup #pSave{font-size:var(--t-lg)}
+#setup .snote{font-size:var(--t-sm)}
+#guide .gbar-t b{font-size:var(--t-xl)}
+#guide .gbar-t small{font-size:var(--t-sm)}
+#guide .gintro{font-size:var(--t-base)}
+#guide .gt{font-size:var(--t-xl)}
+#guide .glist li{font-size:var(--t-base)}
+#guide .glist li b{font-size:var(--t-md)}
+#guide .gnote{font-size:var(--t-md)}
+#guide .gfoot button{font-size:var(--t-lg)}
+#vStat{font-size:var(--t-md)}
+#vHeard{font-size:var(--t-md)}
+#vRes .vline{font-size:var(--t-md)}
+.vcand{font-size:var(--t-sm)}
+.vchip{font-size:var(--t-sm)}
+.vhead b{font-size:var(--t-lg)}
+.vact button{font-size:var(--t-base)}
+#micFab{font-size:var(--t-base)}
+
+/* --- 3. sheets: widths come from the labels, so nothing is cut --- */
+#out table.sheet:not(.official){
+  width:100%!important;max-width:100%!important;table-layout:fixed!important;border-collapse:collapse}
+#out table.sheet:not(.official) th,
+#out table.sheet:not(.official) td{width:auto!important;min-width:0!important}
+#out table.sheet:not(.official) th{
+  font-size:var(--fs-h)!important;font-weight:800!important;line-height:1.18!important;
+  height:auto!important;min-height:32px;padding:3px 1px!important;letter-spacing:0!important;
+  white-space:normal!important;overflow-wrap:normal!important;word-break:normal!important;
+  hyphens:none!important;text-align:center!important;vertical-align:middle!important;overflow:hidden}
+#out table.sheet:not(.official) th .chip{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;line-height:1.18}
+#out table.sheet:not(.official) th .chip svg{width:12px;height:12px;margin:0 auto;flex:none}
+#out table.sheet:not(.official) th .chip span{display:block}
+#out table.sheet:not(.official) td{
+  height:var(--rh)!important;padding:0 1px!important;font-size:var(--fs-c)!important;font-weight:700;text-align:center}
+#out table.sheet:not(.official) td input{
+  font-size:var(--fs-c)!important;font-weight:700!important;height:calc(var(--rh) - 8px)!important;
+  width:100%!important;min-width:0!important;margin:0!important;padding:0 1px!important;text-align:center!important}
+#out table.sheet:not(.official) td b{font-size:var(--fs-c)!important;font-weight:800!important}
+#out table.sheet:not(.official) input.nm{font-size:var(--fs-nm)!important;height:calc(var(--rh) - 6px)!important;padding:0 5px!important;text-align:right!important}
+#out table.sheet:not(.official) th:first-child,#out table.sheet:not(.official) td:first-child{font-size:var(--fs-h)!important;font-weight:800!important}
+#out table.sheet:not(.official) th .hcol{font-size:var(--fs-h)!important;line-height:1.2!important;max-height:2.5em;overflow:hidden}
+
+/* the average sheet keeps its own widths (they follow the labels) and scrolls in its card */
+#out table.sheet.official{width:auto!important;min-width:100%!important;table-layout:auto!important}
+#out table.sheet.official th,
+#out table.sheet.official td{width:auto!important;min-width:0!important}
+#out table.sheet.official th{
+  font-size:var(--fs-h)!important;line-height:1.2!important;height:auto!important;min-height:30px;
+  padding:3px 2px!important;font-weight:800!important;
+  white-space:normal!important;overflow-wrap:normal!important;word-break:normal!important;hyphens:none!important}
+#out table.sheet.official td{height:34px!important;font-size:var(--fs-c)!important;padding:0 2px!important}
+#out table.sheet.official td input,#out table.sheet.official td input.nm{font-size:var(--fs-c)!important;height:28px!important;padding:0 3px!important;font-weight:700!important}
+#out table.sheet.official td b{font-size:var(--fs-c)!important;font-weight:800!important}
+#out table.sheet.official th:first-child,#out table.sheet.official td:first-child{width:20px!important;min-width:20px!important}
+#out table.sheet.official th:nth-child(2),#out table.sheet.official td:nth-child(2){min-width:132px!important}
+
+/* a focus ring in the app's own violet, not the browser's black one */
+:where(button,a,input,select,textarea,[contenteditable]):focus-visible{outline:2px solid #c77dde;outline-offset:2px}
+
+/* --- 4. the printed badge: one drawing, used on screen and in the PDF --- */
+.official-head .obadge{
+  display:block;width:var(--bd,66px);height:var(--bd,66px);padding:0;margin:0;
+  border:0!important;border-width:0!important;border-radius:50%;background:transparent;
+  box-shadow:none!important;overflow:visible;object-fit:contain}
+@media (max-width:560px){.official-head .obadge{--bd:64px}}
 </style>
 </head>
 <body><main>
@@ -1040,6 +1178,107 @@ function officialHead(){
  const yrTxt=yrShow(ownYear||(arNum(y0)+'-'+arNum(y0+1)));
  return {lines:lines,title:title,short:short,year:'السنة الدراسية '+yrTxt};
 }
+
+/* ============================================================
+   v54 — one badge drawing (screen + PDF), and sheets that size
+   themselves from their own labels so nothing is clipped.
+   ============================================================ */
+function drawBadge(g,cx,cy,r){
+ g.save();g.direction='ltr';g.textAlign='center';g.textBaseline='middle';
+ g.beginPath();g.arc(cx,cy,r,0,Math.PI*2);g.fillStyle='#241f3d';g.fill();
+ g.lineWidth=Math.max(1.5,r*0.043);g.strokeStyle='#d879ae';g.stroke();
+ g.beginPath();g.arc(cx,cy,r*0.90,0,Math.PI*2);g.lineWidth=Math.max(1,r*0.017);g.strokeStyle='#8e5a80';g.stroke();
+ const bw=r*0.72,bh=r*0.50,by=cy-r*0.60,bx=cx-bw/2;
+ g.beginPath();g.moveTo(bx,by+bh*0.18);g.quadraticCurveTo(bx+bw*0.25,by-bh*0.10,bx+bw*0.48,by+bh*0.30);
+ g.lineTo(bx+bw*0.48,by+bh*1.02);g.quadraticCurveTo(bx+bw*0.24,by+bh*0.62,bx,by+bh*0.80);g.closePath();
+ g.fillStyle='#f6f1c4';g.fill();
+ g.beginPath();g.moveTo(bx+bw,by+bh*0.18);g.quadraticCurveTo(bx+bw*0.75,by-bh*0.10,bx+bw*0.52,by+bh*0.30);
+ g.lineTo(bx+bw*0.52,by+bh*1.02);g.quadraticCurveTo(bx+bw*0.76,by+bh*0.62,bx+bw,by+bh*0.80);g.closePath();
+ g.fillStyle='#d9f0cf';g.fill();
+ /* every line is measured against the circle's own width at its height,
+    so the words can never spill outside the round badge */
+ const line=(str,dy,size,weight,color,italic)=>{
+  const chord=2*Math.sqrt(Math.max(1,r*r-dy*dy))*0.92;
+  const fam=italic?'Georgia,DejaVu Serif,serif':'Cairo,Tahoma,sans-serif';
+  let f=size;
+  for(let i=0;i<60;i++){g.font=(italic?'italic ':'')+weight+' '+f+'px '+fam;
+   if(g.measureText(str).width<=chord||f<=r*0.045)break;f*=0.95}
+  g.fillStyle=color;g.fillText(str,cx,cy+dy)};
+ line('Sarah',r*0.02,Math.round(r*0.44),'700','#f2a2cb',true);
+ line('AYMAN MOUSA',r*0.36,Math.round(r*0.17),'800','#ffffff',false);
+ g.strokeStyle='#d879ae';g.lineWidth=Math.max(1,r*0.017);
+ g.beginPath();g.moveTo(cx-r*0.40,cy+r*0.50);g.lineTo(cx+r*0.40,cy+r*0.50);g.stroke();
+ line('English Teacher',r*0.64,Math.round(r*0.145),'700','#efeaf6',false);
+ g.restore();g.direction='rtl';g.textAlign='center';g.textBaseline='middle';
+}
+let __badgeURL='';
+function badgeURL(){
+ if(__badgeURL)return __badgeURL;
+ const R=70,S=4,c=document.createElement('canvas');c.width=c.height=R*2*S;
+ const g=c.getContext('2d');drawBadge(g,R*S,R*S,R*S);
+ __badgeURL=c.toDataURL('image/png');return __badgeURL;
+}
+/* the sheet: pick one header size for the whole row, then set the column
+   widths from the labels as they actually render — so a label can never be
+   cut, on any phone width and at any text size the phone uses */
+function fitSheet(t){
+ if(!t||!t.rows||!t.rows[0])return;
+ const ths=[...t.rows[0].cells],n=ths.length;if(n<3)return;
+ const phone=innerWidth<820;
+ const probe=fitSheet.probe||(fitSheet.probe=(function(){
+   const sp=document.createElement('span');sp.setAttribute('aria-hidden','true');
+   sp.style.cssText='position:fixed;left:0;top:0;visibility:hidden;pointer-events:none;white-space:nowrap;padding:0;border:0;margin:0;z-index:-1';
+   document.body.appendChild(sp);return sp})());
+ const ref=ths[1]||ths[0],rc=getComputedStyle(ref);
+ const fam=rc.fontFamily||'Cairo,Tahoma,sans-serif',wt=rc.fontWeight||'800';
+ const MW=(str,size)=>{probe.style.fontFamily=fam;probe.style.fontWeight=wt;
+  probe.style.fontSize=size+'px';probe.textContent=String(str);
+  return probe.getBoundingClientRect().width};
+ const label=th=>{const h=th.querySelector('.hcol');const str=h?h.textContent:(th.innerText||'');
+  return String(str||'').replace(/\s+/g,' ').trim()};
+ const cs=getComputedStyle(t.parentElement||t);
+ const padX=(parseFloat(cs.paddingLeft)||0)+(parseFloat(cs.paddingRight)||0);
+ const avail=Math.floor(((t.parentElement&&t.parentElement.clientWidth)||t.clientWidth||0)-padX);
+ if(avail<80)return;
+ let cg=t.querySelector('colgroup');
+ if(!cg){cg=document.createElement('colgroup');t.insertBefore(cg,t.firstChild)}
+ if(t.classList.contains('official')){
+  /* the printed paper: every word keeps its own width and the sheet scrolls */
+  cg.replaceChildren();
+  ths.forEach((th,i)=>{const c=document.createElement('col');
+   if(i===0)c.style.width=phone?'20px':'34px';
+   else if(i===1)c.style.width=phone?'132px':'200px';
+   cg.appendChild(c)});
+  return}
+ const steps=phone?[11,10.5,10,9.5,9,8.5]:[13,12.5,12,11.5,11,10.5];
+ const pad=4,numW=phone?20:44;
+ const itemThs=ths.slice(2,n-1),lastTh=ths[n-1],items=Math.max(1,itemThs.length);
+ const setCols=w=>{cg.replaceChildren();
+  w.forEach(x=>{const c=document.createElement('col');c.style.width=Math.max(8,x)+'px';cg.appendChild(c)})};
+ const fits=()=>ths.every(th=>th.scrollWidth<=th.clientWidth+1);
+ for(let si=0;si<steps.length;si++){
+  const sz=steps[si];
+  const lastW=Math.max(phone?36:58,Math.ceil(MW(label(lastTh),sz))+pad*2);
+  let itemMin=0;
+  itemThs.forEach(th=>{const w=label(th).split(' ').filter(Boolean);
+   const need=w.length?Math.max.apply(null,w.map(x=>MW(x,sz))):0;
+   itemMin=Math.max(itemMin,Math.ceil(need)+pad)});
+  itemMin=Math.max(itemMin,phone?30:52);
+  const nameMin=Math.max(phone?Math.min(120,Math.max(88,Math.round(avail*0.34))):130,Math.ceil(MW('اسم الطالب',sz))+8);
+  const room=avail-(numW+lastW+nameMin);
+  const itemW=Math.floor(room/items);
+  const last=si===steps.length-1;
+  if((room>0&&itemW>=itemMin)||last){
+   const nameW=Math.max(nameMin,avail-numW-lastW-itemW*items);
+   let widths=[numW,Math.round(nameW)].concat(itemThs.map(()=>Math.max(8,Math.floor((avail-numW-lastW-nameW)/items))),[lastW]);
+   const sum=widths.reduce((a,b)=>a+b,0);
+   if(sum>avail){const k=avail/sum;widths=widths.map(x=>Math.max(8,Math.floor(x*k)))}
+   t.style.setProperty('--fs-h',sz+'px');
+   setCols(widths);
+   if(fits()||last)break;
+  }
+ }
+}
 function render(){
  if(D.p&&D.p.name)prof=D.p;
  classes();
@@ -1105,7 +1344,7 @@ function render(){
   const S=STAGE[stage],items=avgNames(),tops=avgSlots().map(mxOf),term=tops.reduce((a,b)=>a+b,0),et=etNow();
   t.classList.add('official');if(stage===2)t.classList.add('sec');
   const oh=officialHead(),headEl=el('div');headEl.className='official-head';
-  const bd=el('div');bd.className='obadge';bd.innerHTML=BADGE_SVG;headEl.append(bd);
+  const bd=el('img');bd.className='obadge';bd.alt='';bd.src=badgeURL();headEl.append(bd);
   const lnbox=el('div');lnbox.className='olines';headEl.append(lnbox);
   oh.lines.forEach(ln=>{const d2=el('div',ln);d2.className='oline';lnbox.append(d2)});
   const oT=el('div');oT.className='otitle';
@@ -1147,7 +1386,7 @@ function render(){
   const sc=$('out').querySelector('.official-scroll');
   if(sc&&sc.scrollWidth>sc.clientWidth+4)hint.textContent+=' — اسحبوا الجدول يمين وشمال تشوفوا باقي الأعمدة'}
  else hint.hidden=true;
- $('cnt').value=cntTouched?String(d.n):'';$('cnt').disabled=!ready}try{FIT.later()}catch(e){}
+ $('cnt').value=cntTouched?String(d.n):'';$('cnt').disabled=!ready;try{fitSheet($('out').querySelector('table.sheet'))}catch(e){}}try{FIT.later()}catch(e){}
 function setColName(c,v){
  const cfg=secCfg();if(!cfg)return;
  const t=String(v==null?'':v).trim().slice(0,40);
@@ -1303,7 +1542,6 @@ const FIT=(function(){
   ['#out table.sheet input.nm',1,9.5],
   ['#out table.sheet td input',1,11],
   ['#out table.sheet .hcol',2,10],
-  ['#out table.sheet th',3,9.5],
   ['#prof span',1,11],
   ['.mrow .mt',1,11],
   ['.pick .pv',1,11],
@@ -1343,7 +1581,7 @@ const FIT=(function(){
  function later(){if(q)return;q=requestAnimationFrame(function(){q=0;try{all()}catch(e){}})}
  return {one:one,all:all,later:later};
 })();
-addEventListener('resize',function(){clearTimeout(FIT.rt);FIT.rt=setTimeout(FIT.all,150)},{passive:true});
+addEventListener('resize',function(){clearTimeout(FIT.rt);FIT.rt=setTimeout(function(){try{fitSheet($('out').querySelector('table.sheet'))}catch(e){}FIT.all()},150)},{passive:true});
 document.addEventListener('input',function(e){const t=e.target;
  if(!t||!t.matches||!t.matches('table.sheet input.nm,table.sheet td input'))return;
  FIT.one(t,1,t.classList.contains('nm')?9.5:11)},{passive:true});
