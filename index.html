@@ -856,28 +856,6 @@ table.sheet caption.band{font-size:var(--t-md)}
   border:0!important;border-width:0!important;border-radius:50%;background:transparent;
   box-shadow:none!important;overflow:visible;object-fit:contain}
 @media (max-width:560px){.official-head .obadge{--bd:64px}}
-
-/* ===== النسخة المدفوعة: كشف المتوسط ===== */
-.lockb{display:inline-grid;place-items:center;width:17px;height:17px;margin-inline-start:6px;vertical-align:-3px;border-radius:50%;background:var(--head);color:var(--headink)}
-.lockb svg{width:11px;height:11px}
-@media (max-width:340px){.lockb{display:none}}
-#out .procard{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:22px 16px 18px;text-align:center;max-width:400px;margin:0 auto}
-#out .proic{width:54px;height:54px;margin:0 auto 12px;display:grid;place-items:center;border-radius:50%;background:var(--head);color:var(--headink)}
-#out .proic svg{width:26px;height:26px}
-#out .prook{width:60px;height:60px;margin:2px auto 14px;display:grid;place-items:center;border-radius:50%;background:linear-gradient(135deg,#cdf2e0,#e8c0fc);color:#0a6047}
-#out .prook svg{width:30px;height:30px}
-#out .protitle{display:block;font-size:17px;font-weight:800;color:var(--ink);line-height:1.6}
-#out .proline{font-size:14px;font-weight:700;color:var(--mute);line-height:1.9;margin:7px 0 15px}
-#out .prodate{font-size:15px;font-weight:800;color:var(--ink);line-height:1.9;margin:6px 0 14px;direction:ltr;unicode-bidi:plaintext}
-#out .profield{display:block;text-align:start;margin:0}
-#out .profield span{display:block;font-size:12px;font-weight:700;color:var(--mute);margin:0 2px 6px}
-#out .proin{width:100%;height:48px;box-sizing:border-box;border:1.5px solid var(--line);border-radius:13px;background:var(--card);color:var(--ink);font:800 16px/1 Cairo,Tahoma,sans-serif;letter-spacing:.05em;padding:0 12px;direction:ltr;text-align:left}
-#out .proin::placeholder{letter-spacing:0;direction:rtl;text-align:right;font-weight:700;font-size:14px;color:var(--mute);opacity:.6}
-#out .proin.bad{border-color:#c2185b}
-#out .promsg{font-size:13px;font-weight:800;color:#c2185b;margin:8px 2px 0;text-align:start;line-height:1.7}
-#out .probtn{width:100%;height:48px;margin-top:14px;border:0;border-radius:13px;background:linear-gradient(135deg,#ff99c8,#e8c0fc);color:#3b2b52;font:800 15px/1 Cairo,Tahoma,sans-serif;cursor:pointer}
-#out .probtn.ghost{background:var(--card);border:1.5px solid var(--line);color:var(--ink)}
-#out .probtn:disabled{opacity:.6}
 </style>
 </head>
 <body><main>
@@ -1301,120 +1279,10 @@ function fitSheet(t){
   }
  }
 }
-
-/* ===== النسخة المدفوعة: تفعيل بكود ===== */
-const PRO_KEY='grades3pro', PRO_SALT='grades-activation-v1:';
-const PRO_CODES=[{h:'5ed942a87f97c906536a91086f46f54f3ad98a7c8fe977f764af01a9a6ca21e9',exp:'2027-06-30'},
-{h:'9bfb5876dea07fb361d24b90263eeef1201c60193bd8be923da77d95a4f762b0',exp:'2027-06-30'},
-{h:'8f9116ca70af5523a4b4ba6e342e19a8c759b2ff6a23879ba8ea0845cba7d82c',exp:'2027-06-30'},
-{h:'c8fc3934c0ec723191a9dab63f61b96f70708ee3381ebd16774d925f4ba6a7fe',exp:'2027-06-30'},
-{h:'96f433796369ec2663114759f5c1c0726133ce6d1c0faf0f3fadadd2e0f60b94',exp:'2027-06-30'},
-{h:'40fc282201fb106cfb8a7ce9f0e96dd1f6693468cdeff5853184bf27ade4ce9c',exp:'2027-06-30'},
-{h:'eef5fe88c8f32a060a187317c90b85cb697bb4181eb2564b93e58a0b22685fea',exp:'2027-06-30'},
-{h:'7918e068a9d9c57541ed785a4d1c88ff05d5cf53f8e908dcc85e6be6861edd18',exp:'2027-06-30'},
-{h:'b5a3c7e118bf0d79f123165c14537a0cc2b61c50c78638c359dc52eeeb21d56b',days:365},
-{h:'299ec8222a260699c9c9c5e016775e1781ef091107b90d60c718f0dda7f08e34',days:365},
-{h:'18836d44a5ee417e9fad335590ab373eced829a4108eb89bdb660295a7123e65',days:365},
-{h:'6ace024ed0ce0f5875cd850e66f7b5e1c349762824a79aa90c467d0d0b24b7cc',days:365}];
-const proNorm=x=>String(x==null?'':x).toUpperCase().replace(/[^A-Z0-9]/g,'');
-function proSha256(str){
- const K=[0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];
- let H=[0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
- const b=[];for(let i=0;i<str.length;i++){const c=str.charCodeAt(i);
-  if(c<128)b.push(c);else if(c<2048){b.push(192|(c>>6),128|(c&63))}else{b.push(224|(c>>12),128|((c>>6)&63),128|(c&63))}}
- const bitLen=b.length*8;b.push(0x80);while(b.length%64!==56)b.push(0);
- b.push(0,0,0,0,(bitLen>>>24)&255,(bitLen>>>16)&255,(bitLen>>>8)&255,bitLen&255);
- const rr=(x,n)=>(x>>>n)|(x<<(32-n));
- for(let i=0;i<b.length;i+=64){
-  const w=new Array(64);
-  for(let j=0;j<16;j++)w[j]=(b[i+4*j]<<24)|(b[i+4*j+1]<<16)|(b[i+4*j+2]<<8)|b[i+4*j+3];
-  for(let j=16;j<64;j++){const s0=rr(w[j-15],7)^rr(w[j-15],18)^(w[j-15]>>>3),s1=rr(w[j-2],17)^rr(w[j-2],19)^(w[j-2]>>>10);w[j]=(w[j-16]+s0+w[j-7]+s1)|0}
-  let a=H[0],bb=H[1],c=H[2],d=H[3],e=H[4],f=H[5],g=H[6],h=H[7];
-  for(let j=0;j<64;j++){
-   const S1=rr(e,6)^rr(e,11)^rr(e,25),ch=(e&f)^(~e&g),t1=(h+S1+ch+K[j]+w[j])|0;
-   const S0=rr(a,2)^rr(a,13)^rr(a,22),mj=(a&bb)^(a&c)^(bb&c),t2=(S0+mj)|0;
-   h=g;g=f;f=e;e=(d+t1)|0;d=c;c=bb;bb=a;a=(t1+t2)|0}
-  H=[(H[0]+a)|0,(H[1]+bb)|0,(H[2]+c)|0,(H[3]+d)|0,(H[4]+e)|0,(H[5]+f)|0,(H[6]+g)|0,(H[7]+h)|0]}
- return H.map(x=>((x>>>0).toString(16).padStart(8,'0'))).join('')}
-async function proHash(code){
- const str=PRO_SALT+proNorm(code);
- try{ if(window.crypto&&crypto.subtle&&crypto.subtle.digest){
-   const d=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(str));
-   return [...new Uint8Array(d)].map(x=>x.toString(16).padStart(2,'0')).join('')} }catch(e){}
- return proSha256(str)}
-const proRead=()=>{try{const x=JSON.parse(localStorage.getItem(PRO_KEY)||'null');return x&&x.h&&x.exp?x:null}catch(e){return null}};
-const proWrite=x=>{try{localStorage.setItem(PRO_KEY,JSON.stringify(x))}catch(e){}};
-const proDay=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
-const proOn=()=>{const x=proRead();return !!(x&&proDay()<=x.exp)};
-const proDate=x=>{const p=String(x||'').split('-');return p.length===3?p[2]+'/'+p[1]+'/'+p[0]:''};
-function proBadge(on){
- const pl=document.querySelector('#pkA .pl'); if(!pl)return;
- const ex=pl.querySelector('.lockb');
- if(on&&!ex){const sp=document.createElement('span');sp.className='lockb';sp.setAttribute('aria-hidden','true');
-  sp.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10.5" width="14" height="9.8" rx="2.6"/><path d="M8.4 10.5V7.6a3.6 3.6 0 0 1 7.2 0v2.9"/></svg>';
-  pl.appendChild(sp)}
- else if(!on&&ex)ex.remove()}
-function lockCard(){
- const out=$('out'), st=proRead(), expired=!!(st&&proDay()>st.exp);
- const card=document.createElement('div');card.className='procard';
- const ic=document.createElement('div');ic.className='proic';
- ic.innerHTML=expired
-  ?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.6"/><path d="M12 7.4V12l3.2 2"/></svg>'
-  :'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10.5" width="14" height="9.8" rx="2.6"/><path d="M8.4 10.5V7.6a3.6 3.6 0 0 1 7.2 0v2.9"/><path d="M12 14.4v2.2"/></svg>';
- const t=document.createElement('b');t.className='protitle';
- t.textContent=expired?'انتهت مدة النسخة المدفوعة':'كشف المتوسط في النسخة المدفوعة';
- const p=document.createElement('p');p.className='proline';
- p.textContent=expired?'درجاتك وكل بياناتك زي ما هي.':'عندك كود؟ فعّل النسخة';
- const lb=document.createElement('label');lb.className='profield';
- const sp=document.createElement('span');sp.textContent='كود التفعيل';
- const inp=document.createElement('input');inp.id='proCode';inp.className='proin';inp.type='text';
- inp.placeholder='اكتب الكود هنا';inp.autocomplete='off';inp.autocapitalize='off';inp.spellcheck=false;inp.dir='ltr';
- inp.setAttribute('aria-label','كود التفعيل');
- lb.append(sp,inp);
- const msg=document.createElement('div');msg.id='proMsg';msg.className='promsg';msg.hidden=true;
- const btn=document.createElement('button');btn.type='button';btn.id='proGo';btn.className='probtn';
- btn.textContent=expired?'تجديد':'تفعيل';btn.onclick=proSubmit;
- inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();proSubmit()}});
- card.append(ic,t,p,lb,msg,btn);
- out.hidden=false;out.replaceChildren(card);
- $('wk').replaceChildren();$('mxhint').hidden=true;$('cnt').disabled=true;
- try{setTimeout(()=>{try{inp.focus()}catch(e){}},60)}catch(e){}}
-async function proSubmit(){
- const inp=$('proCode'),msg=$('proMsg'),btn=$('proGo');
- if(!inp||!btn)return;
- const n=proNorm(inp.value);
- const fail=txt=>{inp.classList.add('bad');msg.hidden=false;msg.textContent=txt};
- if(n.length<6){fail('اكتب الكود كامل.');return}
- btn.disabled=true;
- let h='';
- try{h=await proHash(inp.value)}catch(e){h=''}
- btn.disabled=false;
- if(!h){fail('مش قادر أتحقق من الكود هنا. جرّب تاني.');return}
- const row=PRO_CODES.find(r=>r.h===h);
- if(!row){fail('الكود غلط');return}
- let exp=row.exp||'';
- if(row.days){const d=new Date();d.setDate(d.getDate()+row.days);
-  exp=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
- if(exp&&proDay()>exp){fail('الكود غلط');return}
- proWrite({h:h,exp:exp});
- proBadge(false);
- const out=$('out');
- const card=document.createElement('div');card.className='procard';
- const ic=document.createElement('div');ic.className='prook';
- ic.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.6 10 17.6 19 7.4"/></svg>';
- const t=document.createElement('b');t.className='protitle';t.textContent='النسخة المدفوعة مفعّلة';
- const p=document.createElement('p');p.className='prodate';p.textContent='صالح حتى '+proDate(exp);
- const ok=document.createElement('button');ok.type='button';ok.className='probtn ghost';ok.textContent='تمام';
- ok.onclick=()=>{try{render()}catch(e){}};
- card.append(ic,t,p,ok);
- out.replaceChildren(card);
- $('mxhint').hidden=true;}
-try{proBadge(!proOn())}catch(e){}
 function render(){
  if(D.p&&D.p.name)prof=D.p;
  classes();
  if(!allPicked()){startCard();return}
- if(v===AVG&&!proOn()){lockCard();return}
  const t=el('table');t.className='sheet';
  const tr=(cells,h)=>{const r=el('tr');r.append(...cells.map(c=>{if(!h)return td(c);if(c instanceof Node&&c.tagName==='TH')return c;const e=el('th');if(c instanceof Node)e.append(c);else e.textContent=c;return e}));t.append(r);return r};
  let bandEl=null,offHead=null;
@@ -1723,7 +1591,6 @@ let downloads=null;
 (async()=>{try{downloads=await window.claude.use('downloads')}catch(e){}})();
 async function printNow(){
  if(!ready)return;
- if(!proOn()){lockCard();return}
  if(!allPicked()){$('st').textContent='اختار الصف والفصل والأسبوع';return}
  const name='average-'+label(d).replace(/[^0-9]+/g,'-').replace(/^-|-$/g,'')+'-'+STAGE[stage].suffix+'.pdf';
  const blob=makePdf(pageImages());
@@ -1963,7 +1830,7 @@ load();
  paint();
  if('serviceWorker' in navigator){
   let updT=0,sw=null,apply=null;
-  const BUILD='v54';
+  const BUILD='v55';
   const hadCtl=!!navigator.serviceWorker.controller;
   const box=()=>document.getElementById('upd');
   const showUpd=(msg,auto,tap)=>{
