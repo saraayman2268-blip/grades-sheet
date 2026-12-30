@@ -856,6 +856,34 @@ table.sheet caption.band{font-size:var(--t-md)}
   border:0!important;border-width:0!important;border-radius:50%;background:transparent;
   box-shadow:none!important;overflow:visible;object-fit:contain}
 @media (max-width:560px){.official-head .obadge{--bd:64px}}
+
+/* ===== v56 ===== */
+#exmode{padding:0;margin:0 0 12px}
+#out table.sheet div.nm{box-sizing:border-box;width:100%;min-height:30px;height:auto!important;display:flex;align-items:center;justify-content:flex-end;
+ border:1.5px dashed #93b6d1;border-radius:9px;background:#ffffffb3;padding:3px 6px;font-weight:700;font-size:11px!important;
+ color:var(--ink);text-align:right;cursor:text;line-height:1.35;white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word}
+#out table.sheet div.nm:empty:before{content:attr(data-ph);color:#8fa9bd;font-weight:600;font-size:10.5px}
+#out table.sheet div.nm:not(:empty){border-style:solid;border-color:#bcd6e8;background:#fff}
+#out table.sheet div.nm:focus{border:1.5px solid #c77dde;background:#fff;box-shadow:0 0 0 2px #c77dde4d;outline:0}
+#out table.sheet.official div.nm{font-size:10px!important;min-height:23px;padding:2px 4px}
+:root[data-mode=dark] #out table.sheet div.nm{background:#ffffff12;border-color:#8f88b8;color:var(--ink)}
+:root[data-mode=dark] #out table.sheet div.nm:not(:empty){background:#ffffff1a;border-color:#a49bd0}
+:root[data-mode=dark] #out table.sheet div.nm:focus{background:#ffffff1f;border-color:#ff99c8;box-shadow:0 0 0 2px #ff99c84d}
+.official-head [data-hk]{cursor:text;user-select:text;-webkit-user-select:text}
+.official-head .oline{width:fit-content}
+.official-head .otitle,.official-head .oshort,.official-head .oyear{width:fit-content;margin-left:auto;margin-right:auto}
+.official-head [data-hk]:focus{outline:2px dashed #d879ae;outline-offset:3px;border-radius:6px;background:#fff7fb}
+.official-head [data-hk]:empty:focus{min-height:1.2em}
+.seg{display:flex;gap:8px;width:100%}
+.seg button{flex:1;min-height:46px;border:1.5px solid var(--line);border-radius:14px;background:var(--card);color:var(--mute);font:800 13px/1.35 Cairo,Tahoma,sans-serif;cursor:pointer;padding:6px 8px}
+.seg button.on{background:linear-gradient(135deg,#ff99c8,#e8c0fc);color:#3b2b52;border-color:transparent;box-shadow:0 4px 12px #35304a1f}
+.sheetbtns{display:flex;flex-direction:column;gap:8px;margin:0 0 12px}
+.sheetbtns .brow{display:flex;gap:8px}
+.sheetbtns .sbtn{display:inline-flex;align-items:center;justify-content:center;gap:8px;flex:1;min-height:46px;padding:10px 10px;border:1.5px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);font:800 14px/1.2 Cairo,Tahoma,sans-serif;cursor:pointer}
+.sheetbtns .sbtn.main{background:linear-gradient(135deg,#ff99c8,#e8c0fc);border-color:transparent;color:#3b2b52;box-shadow:0 6px 16px #35304a26}
+.sheetbtns .sbtn.xl{width:100%;flex:none}
+.sheetbtns .sbtn svg{width:18px;height:18px;flex:none}
+@media (max-width:340px){.sheetbtns .sbtn{font-size:12.5px;padding:10px 6px}.seg button{font-size:12px}}
 </style>
 </head>
 <body><main>
@@ -1010,10 +1038,13 @@ function wrap(o){
     for(let j=0;j<n;j++)b2[j]=o[j]===undefined?'':o[j];
     cl.w[k]=b2})}
   if(x.nx&&typeof x.nx==='object'){cl.nx={};Object.keys(x.nx).forEach(k=>{if(x.nx[k])cl.nx[k]=true})}
+  if(x.exm==='avg'||x.exm==='sum')cl.exm=x.exm;
+  if(x.hd&&typeof x.hd==='object'){const h={};['gov','adm','sch','title','short','year'].forEach(k2=>{if(typeof x.hd[k2]==='string')h[k2]=x.hd[k2].slice(0,160)});if(Object.keys(h).length)cl.hd=h}
   out.c.push(cl)});
  if(!out.c.length)out.c.push(fresh('صف 1'));
  out.nw=Math.min(Math.max(+(o.nw||16),16),40);
  out.mx=cleanMx(o.mx);out.ex=cleanEx(o.ex);
+ if(o.exm==='avg'||o.exm==='sum')out.exm=o.exm;
  const p=o.p;
  if(p&&typeof p==='object'){
   const str=v=>typeof v==='string'?v.slice(0,120):'';
@@ -1036,7 +1067,9 @@ const mxNow=()=>{const a=D.mx&&D.mx[stage];
  for(let i=0;i<a.length;i++){const n=mxNum(a[i]);if(n!==null)b[i]=n;else if(b[i]===undefined)b[i]=10}
  return b};
 const exNow=()=>{const n=mxNum(D.ex&&D.ex[stage]);return n===null?15:n};
-const etNow=()=>{const n=exNow();return STAGE[stage].examSum?n*2:n};
+const exmNow=()=>{const a=d&&d.exm;if(a==='avg'||a==='sum')return a;const b=D.exm;if(b==='avg'||b==='sum')return b;return STAGE[stage].examSum?'sum':'avg'};
+const examSumNow=()=>exmNow()==='sum';
+const etNow=()=>{const n=exNow();return examSumNow()?n*2:n};
 const setMx=(i,val)=>{const m=mxNow().slice();m[i]=val;D.mx=D.mx||{};D.mx[stage]=m};
 const setEx=val=>{D.ex=D.ex||{};D.ex[stage]=val};
 const DEF_CN=['واجب','حصة','تقييم','مواظبة'];
@@ -1076,7 +1109,7 @@ function calc(i){
  const rs=[];for(let k=0;k<16;k++){const r=eff(k,row(k,i));if(total(r)!==null&&!(d.nx&&d.nx[k]))rs.push({k,r})}
  const it=avgSlots().map(c=>{const l=c===2?rs.filter(o=>!(d.nx&&d.nx[o.k])):rs;return l.length?r2(l.reduce((a,o)=>a+num(o.r[c]),0)/l.length):null});
  const sum=it.every(x=>x!==null)?r2(it.reduce((a,b)=>a+b,0)):null,e=d.e[i]||['',''];
- const ex=e[0]!==''&&e[1]!==''?(STAGE[stage].examSum?r2(num(e[0])+num(e[1])):r2((num(e[0])+num(e[1]))/2)):null;
+ const ex=e[0]!==''&&e[1]!==''?(examSumNow()?r2(num(e[0])+num(e[1])):r2((num(e[0])+num(e[1]))/2)):null;
  return {it,sum,ex,all:sum!==null&&ex!==null?r2(sum+ex):null}}
 const el=(t,x)=>{const e=document.createElement(t);if(x!==undefined)e.textContent=x;return e};
 function input(value,max,set,label){
@@ -1096,9 +1129,17 @@ const ICON={hw:'<path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4"/><path d="M9 13h
 const chip=(kind,txt)=>{const s=el('span');s.className='chip';s.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">'+(ICON[kind]||'')+'</svg><span>'+txt+'</span>';return s};
 const thEl=(cls,child)=>{const e=el('th');if(cls)e.className=cls;e.append(child);return e};
 function nameCell(i){
- const e=el('input');e.type='text';e.className='nm';e.value=(d.nm&&d.nm[i])||'';e.disabled=!ready;e.placeholder='اسم الطالب';e.setAttribute('aria-label','اسم الطالب '+(i+1));e.setAttribute('enterkeyhint','next');e.autocomplete='off';
- e.oninput=()=>{d.nm=d.nm||{};d.nm[i]=e.value;save()};
- e.onfocus=()=>{try{e.select()}catch(_){}};
+ const e=el('div');e.className='nm';e.setAttribute('data-ph','اسم الطالب');e.setAttribute('aria-label','اسم الطالب '+(i+1));
+ e.textContent=(d.nm&&d.nm[i])||'';
+ if(ready){
+  try{e.contentEditable='plaintext-only'}catch(_){e.contentEditable='true'}
+  if(e.contentEditable!=='plaintext-only'&&e.contentEditable!=='true')e.contentEditable='true';
+  e.setAttribute('enterkeyhint','next');e.spellcheck=false;
+  e.onkeydown=ev=>{if(ev.key==='Enter'){ev.preventDefault();e.blur()}};
+  e.oninput=()=>{d.nm=d.nm||{};d.nm[i]=String(e.innerText||'').replace(/[\r\n]+/g,' ').trim();save()};
+  e.onblur=()=>{const t2=String(e.innerText||'').replace(/[\r\n]+/g,' ').replace(/\s+/g,' ').trim();d.nm=d.nm||{};d.nm[i]=t2;if(t2==='')e.textContent='';else if(e.innerText!==t2)e.textContent=t2;save()};
+  e.onfocus=()=>{try{const r=document.createRange();r.selectNodeContents(e);const s2=getSelection();s2.removeAllRanges();s2.addRange(r)}catch(_){}};
+ } else e.setAttribute('aria-disabled','true');
  return e}
 function label(c){
  const g=(c.grade||'').split(' ');if(g.length<3)return c.name;
@@ -1141,7 +1182,7 @@ function acYear(){const n=new Date(),y=n.getFullYear();return (n.getMonth()+1)>=
 const arYear=x=>{const t=String(x||'')
  .replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c)).replace(/[۰-۹]/g,c=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(c))
  .replace(/[^0-9\-\/]/g,'');
- if(!t)return '';return arNum(t)}
+ if(!t)return '';return t}
 const yrShow=v=>{const p=arYear(v);return p?p.replace(/-/g,'\u200E-\u200E'):''}
 const gradeIdx=t=>{const x=String(t||'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه');
  const w=['اول','ثاني','ثالث','رابع','خامس','سادس'];
@@ -1158,25 +1199,32 @@ const BADGE_SVG='<svg class="obk" viewBox="0 0 52 34" aria-hidden="true">'+
  '<path d="M49 7c-7-4-14-3-23 2v20c9-5 16-6 23-2z" fill="#d9f0cf"/></svg>'+
  '<div class="oname">Sarah</div><div class="osub">AYMAN MOUSA</div>'+
  '<div class="orule"></div><div class="orole">English Teacher</div>';
-function officialHead(){
+const HD_KEYS=['gov','adm','sch','title','short','year'];
+const HD_ARIA={gov:'المحافظة',adm:'الإدارة التعليمية',sch:'اسم المدرسة',title:'عنوان الكشف',short:'سطر الصف والفصل',year:'السنة الدراسية'};
+function officialHeadBase(){
  const s=x=>String(x||'').trim();
  const gov=s(prof.gov).replace(/^محافظة\s+/,'');
  const adm=s(prof.admin).replace(/^(إدارة|ادارة|اداره)\s+/,'');
  const sch=s(prof.school).replace(/^مدرسة\s+/,'');
- const lines=[];
- if(gov)lines.push('محافظة '+gov);
- if(adm)lines.push('ادارة '+adm+' التعليمية');
- if(sch)lines.push('مدرسة '+sch);
  const grRaw=(s(d&&d.grade)||(d?label(d):'')).replace(/^الصف\s+/,'').trim();
  const ownGrade=String((prof&&prof.grade)||'').trim();
  const gr=ownGrade?(ownGrade+' '+STAGE[stage].short):grRaw;
  const subj=s(prof.subject);
- const title='كشف درجات ملف التقييم الفصل الدراسى الأول الصف '+gr+(subj?' ( '+subj+' )':'');
- const short='كشف المتوسط — '+(d?label(d):'');
+ const t1='كشف درجات ملف التقييم الفصل الدراسى الأول الصف '+gr+(subj?' ( '+subj+' )':'');
+ const k=t1.indexOf(' الصف ');
+ const title=k<0?t1:t1.slice(0,k+1)+'\n'+t1.slice(k+1);
  const y0=acYear();
  const ownYear=arYear(prof&&prof.year);
  const yrTxt=yrShow(ownYear||(arNum(y0)+'-'+arNum(y0+1)));
- return {lines:lines,title:title,short:short,year:'السنة الدراسية '+yrTxt};
+ return {gov:gov?'محافظة '+gov:'',adm:adm?'ادارة '+adm+' التعليمية':'',sch:sch?'مدرسة '+sch:'',
+  title:title,short:'كشف المتوسط — '+(d?label(d):''),year:'السنة الدراسية '+yrTxt};
+}
+function officialHead(){
+ const b=officialHeadBase(),h=(d&&d.hd)||{},o={};
+ HD_KEYS.forEach(k=>{const x=h[k];o[k]=(typeof x==='string')?x.trim():b[k]});
+ o.lines=[o.gov,o.adm,o.sch].filter(x=>x);
+ o.base=b;
+ return o;
 }
 
 /* ============================================================
@@ -1279,13 +1327,27 @@ function fitSheet(t){
   }
  }
 }
+function syncExMode(){
+ const box=$('exmode');if(!box)return;
+ const m=exmNow();
+ const a=$('exmSum'),b2=$('exmAvg');
+ if(a)a.classList.toggle('on',m==='sum');
+ if(b2)b2.classList.toggle('on',m==='avg');
+ if(a)a.setAttribute('aria-pressed',String(m==='sum'));
+ if(b2)b2.setAttribute('aria-pressed',String(m==='avg'))}
+function setExm(m){
+ d.exm=(m==='avg')?'avg':'sum';
+ try{save()}catch(e){}
+ try{render()}catch(e){}
+ try{syncExMode()}catch(e){}}
 function render(){
+ try{syncExMode()}catch(e){}
  if(D.p&&D.p.name)prof=D.p;
  classes();
  if(!allPicked()){startCard();return}
  const t=el('table');t.className='sheet';
  const tr=(cells,h)=>{const r=el('tr');r.append(...cells.map(c=>{if(!h)return td(c);if(c instanceof Node&&c.tagName==='TH')return c;const e=el('th');if(c instanceof Node)e.append(c);else e.textContent=c;return e}));t.append(r);return r};
- let bandEl=null,offHead=null;
+ let bandEl=null,offHead=null,leadEl=null;
  const band=txt=>{bandEl=el('caption',txt);bandEl.className='band'};
  const {cols,max}=conf(),names=['واجب','حصة','تقييم','مواظبة'],week=cols.reduce((x,c)=>x+max[c],0),paintMap={};
  const mxField=(cur,set,label,live)=>{let last=cur;const w=el('input');w.type='text';w.className='mx';w.inputMode='numeric';w.autocomplete='off';w.value=dig(cur);w.disabled=!ready;w.setAttribute('list','mxlist');w.setAttribute('enterkeyhint','done');w.setAttribute('aria-label',label);
@@ -1326,12 +1388,17 @@ function render(){
    const inputs=cols.map(c=>{const x=input(r[c],()=>mxOf(c),n=>{r[c]=n;d.w[v+'-'+i]=r;sum.textContent=show(sumOf(r))},'طالب '+(i+1));if(off&&c===2){x.disabled=true;x.value='—'}(colIn[c]=colIn[c]||[]).push(x);return x});
    tr([dig(i+1),nameCell(i),...inputs,sum])}
  }else if(v===EXM){
+  const mb=el('div');mb.id='exmode';mb.className='row';
+  const sg=el('div');sg.className='seg';sg.setAttribute('role','group');sg.setAttribute('aria-label','طريقة حساب الاختبارات');
+  const mkM=(id,lab,val)=>{const b2=el('button');b2.type='button';b2.id=id;b2.dataset.m=val;b2.textContent=lab;b2.onclick=()=>setExm(val);return b2};
+  sg.append(mkM('exmSum','مجموع الاختبارات','sum'),mkM('exmAvg','متوسط الاختبارات','avg'));
+  mb.append(sg);leadEl=mb;
   t.classList.add('exam');
   t.style.setProperty('--namew','120px');
   band('اختبار ١ واختبار ٢',6);
   tr(['م','اسم الطالب',thEl('el ex',chip('ex','اختبار ١')),thEl('el ex',chip('ex','اختبار ٢')),'المجموع','المتوسط'],1);
   const exMax=[];
-  const exLive=v2=>{exMax.forEach(f=>{if(mxNum(f.value)!==v2)f.value=String(v2)});const r2b=exRow.cells[4],r3b=exRow.cells[5];if(r2b)r2b.textContent=dig(2*v2);if(r3b)r3b.textContent=dig(STAGE[stage].examSum?v2*2:v2);exIn.forEach(i2=>{i2.className=(i2.value!==''&&i2.value!=='غ'&&+i2.value>v2)?'over':''})};
+  const exLive=v2=>{exMax.forEach(f=>{if(mxNum(f.value)!==v2)f.value=String(v2)});const r2b=exRow.cells[4],r3b=exRow.cells[5];if(r2b)r2b.textContent=dig(2*v2);if(r3b)r3b.textContent=dig(examSumNow()?v2*2:v2);exIn.forEach(i2=>{i2.className=(i2.value!==''&&i2.value!=='غ'&&+i2.value>v2)?'over':''})};
   const exRow=tr(['','',mxField(exNow(),v2=>setEx(v2),'درجة الاختبار الواحد القصوى',v2=>exLive(v2)),mxField(exNow(),v2=>setEx(v2),'درجة الاختبار الواحد القصوى',v2=>exLive(v2)),dig(2*exNow()),dig(etNow())],1);exRow.className='mxrow';exMax.push(exRow.cells[2].firstChild,exRow.cells[3].firstChild);
   paintMap[2]='ex';paintMap[3]='ex';
   const exIn=[];
@@ -1344,18 +1411,34 @@ function render(){
   const S=STAGE[stage],items=avgNames(),tops=avgSlots().map(mxOf),term=tops.reduce((a,b)=>a+b,0),et=etNow();
   t.classList.add('official');if(stage===2)t.classList.add('sec');
   const oh=officialHead(),headEl=el('div');headEl.className='official-head';
-  const bd=el('img');bd.className='obadge';bd.alt='';bd.src=badgeURL();headEl.append(bd);
-  const lnbox=el('div');lnbox.className='olines';headEl.append(lnbox);
-  oh.lines.forEach(ln=>{const d2=el('div',ln);d2.className='oline';lnbox.append(d2)});
-  const oT=el('div');oT.className='otitle';
-  const tparts=(function(t){const k=t.indexOf(' الصف ');return k<0?[t]:[t.slice(0,k+1),t.slice(k+1)]})(oh.title);
-  tparts.forEach(p=>oT.append(el('div',p)));
-  headEl.append(oT);
-  const oS=el('div',oh.short);oS.className='oshort';headEl.append(oS);
-  const oY=el('div',oh.year);oY.className='oyear';headEl.append(oY);offHead=headEl;
+  const setHd=(k2,txt)=>{d.hd=d.hd||{};if(txt==='')delete d.hd[k2];else d.hd[k2]=txt;if(!Object.keys(d.hd).length)delete d.hd;try{save()}catch(e){}try{render()}catch(e){}};
+  const editLine=(k2,cls,txt)=>{
+   if(!txt)return null;
+   const e2=el('div');e2.className=cls;e2.dataset.hk=k2;e2.innerText=txt;
+   if(ready){
+    try{e2.contentEditable='plaintext-only'}catch(_){e2.contentEditable='true'}
+    if(e2.contentEditable!=='plaintext-only'&&e2.contentEditable!=='true')e2.contentEditable='true';
+    e2.setAttribute('role','textbox');e2.setAttribute('aria-label','تعديل '+HD_ARIA[k2]);e2.setAttribute('enterkeyhint','done');e2.spellcheck=false;
+    e2.onkeydown=ev=>{if(ev.key==='Enter'){ev.preventDefault();e2.blur()}};
+    e2.onblur=()=>{
+     const clean=x2=>String(x2||'').replace(/\u00a0/g,' ').split('\n').map(z=>z.trim()).filter(z=>z!=='').join(k2==='title'?'\n':' ');
+     const t2=clean(e2.innerText),cur=clean(txt);
+     if(t2===cur)return;
+     setHd(k2,t2);
+    };
+   }
+   return e2;
+  };
+  const lnbox=el('div');lnbox.className='olines';
+  [['gov','oline'],['adm','oline'],['sch','oline']].forEach(pr=>{const e2=editLine(pr[0],pr[1],oh[pr[0]]);if(e2)lnbox.append(e2)});
+  if(lnbox.children.length)headEl.append(lnbox);
+  const oT=editLine('title','otitle',oh.title);if(oT)headEl.append(oT);
+  const oS=editLine('short','oshort',oh.short);if(oS)headEl.append(oS);
+  const oY=editLine('year','oyear',oh.year);if(oY)headEl.append(oY);
+  offHead=headEl;
   const hth=x=>{const e2=el('th');e2.textContent=x;if(stage===2&&String(x).length>7)e2.className='wrap';return e2};
   const hth2=(L,S2)=>{const e2=el('th'),a2=el('span',L),b2=el('span',S2);a2.className='lblL';b2.className='lblS';e2.append(a2,b2);return e2};
-  const hrow=tr(['م','اسم الطالب',...items].map(hth).concat([hth2('المجموع','مجموع'),hth2('اختبار ١','اختبار ١'),hth2('اختبار ٢','اختبار ٢'),hth2(S.examSum?'مجموع الاختبارين':'متوسط الاختبارين',S.examSum?'مجموع':'متوسط'),hth2('الإجمالى','إجمالى'),hth2('غياب','غياب')]),1);hrow.className='tint';
+  const hrow=tr(['م','اسم الطالب',...items].map(hth).concat([hth2('المجموع','مجموع'),hth2('اختبار ١','اختبار ١'),hth2('اختبار ٢','اختبار ٢'),hth2(examSumNow()?'مجموع الاختبارين':'متوسط الاختبارين',examSumNow()?'مجموع':'متوسط'),hth2('الإجمالى','إجمالى'),hth2('غياب','غياب')]),1);hrow.className='tint';
   avgSlots().forEach((c,k)=>{paintMap[2+k]='e'+c});[1,2,3].forEach(k=>{paintMap[2+items.length+k]='ex'});
   const mrow=el('tr');mrow.className='maxrow tint';
   mrow.append(td(''),td(''));[...tops,term,exNow(),exNow(),et,term+et].forEach(v=>mrow.append(td(el('b',dig(v)))));mrow.append(td(''));
@@ -1370,19 +1453,23 @@ function render(){
  Object.keys(paintMap).forEach(k=>{const idx=+k;[...t.rows].forEach(r=>{const c=r.cells[idx];if(c)c.classList.add('el',paintMap[k])})});
  $('out').hidden=false;
  if(offHead){const wrap=el('div');wrap.className='official-wrap';const sc=el('div');sc.className='official-scroll';sc.append(t);wrap.append(offHead,sc);
-  const pb=el('button');pb.type='button';pb.id='pdf2';pb.className='pdfmini';pb.setAttribute('aria-label','حفظ PDF');
-  pb.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.6v10.2"/><path d="M8 10.2 12 14.2l4-4"/><path d="M5.2 17.4v1.6a1.8 1.8 0 0 0 1.8 1.8h10a1.8 1.8 0 0 0 1.8-1.8v-1.6"/></svg><span>حفظ PDF</span>';
-  pb.onclick=printNow;
-  const prow=el('div');prow.className='pdfrow';prow.append(pb);
-  $('out').replaceChildren(prow,wrap)}
- else $('out').replaceChildren(t);
+  const bts=el('div');bts.className='sheetbtns';
+  const brow=el('div');brow.className='brow';
+  const mkBtn=(id,cls,txt,ic,fn)=>{const b2=el('button');b2.type='button';b2.id=id;b2.className='sbtn'+(cls?' '+cls:'');b2.innerHTML=ic+'<span>'+txt+'</span>';b2.onclick=fn;return b2};
+  const icDl='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.6v10.2"/><path d="M8 10.2 12 14.2l4-4"/><path d="M5.2 17.4v1.6a1.8 1.8 0 0 0 1.8 1.8h10a1.8 1.8 0 0 0 1.8-1.8v-1.6"/></svg>';
+  const icSh='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="19" r="2.6"/><path d="M8.4 10.7 15.6 6.3M8.4 13.3l7.2 4.4"/></svg>';
+  const icXl='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.6" y="4.6" width="16.8" height="14.8" rx="2"/><path d="M3.6 9.4h16.8M3.6 14.2h16.8M9.6 9.4v10M15 9.4v10"/></svg>';
+  brow.append(mkBtn('pdf2','main','تنزيل PDF',icDl,downloadPdf),mkBtn('pdfSh','','مشاركة',icSh,sharePdf));
+  bts.append(brow,mkBtn('xl2','xl','حفظ Excel',icXl,saveXlsx));
+  $('out').replaceChildren(bts,wrap)}
+ else {$('out').replaceChildren(...(leadEl?[leadEl]:[]),t);if(leadEl)try{syncExMode()}catch(e){}}
  $('wk').replaceChildren();
  if(isWk(v)){const l=el('label',' أسبوع بدون تقييم (مش محسوب في المتوسط)'),c=el('input');c.type='checkbox';c.style.width='24px';c.checked=!!(d.nx&&d.nx[v]);c.disabled=!ready;
   c.onchange=()=>{(d.nx=d.nx||{})[v]=c.checked;save();render()};l.prepend(c);l.style.justifyContent='flex-start';l.style.margin='0';$('wk').replaceChildren(l);
   if(stage===2&&ready){const ab=el('button');ab.type='button';ab.className='haddbtn';ab.textContent='+ زود عمود';ab.onclick=()=>addCol();$('wk').append(ab)}}const hint=$('mxhint');
  if(isWk(v)){hint.hidden=false;hint.textContent='درجة كل عمود من الرقم اللي فوق — اكتبوا الرقم اللي عايزينه (من '+dig(1)+' لـ '+dig(MX_LIMIT)+')'}
  else if(v===EXM){hint.hidden=false;hint.textContent='درجة الاختبار الواحد من الرقم اللي فوق — اكتبوا الرقم اللي عايزينه (من '+dig(1)+' لـ '+dig(MX_LIMIT)+')'}
- else if(v===AVG){hint.hidden=false;hint.textContent='صف «الدرجة» = أقصى درجة لكل عنصر في المرحلة دي، وبتتحدد من كشف الأسبوع';
+ else if(v===AVG){hint.hidden=false;hint.textContent='صف «الدرجة» = أقصى درجة لكل عنصر في المرحلة دي، وبتتحدد من كشف الأسبوع — ودوس على أي سطر في رأس الورقة علشان تغيّره';
   const sc=$('out').querySelector('.official-scroll');
   if(sc&&sc.scrollWidth>sc.clientWidth+4)hint.textContent+=' — اسحبوا الجدول يمين وشمال تشوفوا باقي الأعمدة'}
  else hint.hidden=true;
@@ -1454,12 +1541,12 @@ const ELC={e0:{bg:'#cdf2e0',ink:'#0a6047',tint:'#f1fbf6',ic:'hw'},e1:{bg:'#cfe9f
 const ICP={hw:'M6 3h9l4 4v14H6zM15 3v4h4M9 13h6M9 17h4',cw:'M3 4h18v12H3zM8 20h8M12 16v4M7 8h5M7 11h3',as:'M5 4h14v17H5zM9 4V2h6v2M8.5 12.5l2.5 2.5 4.5-5',at:'M3 5h18v16H3zM8 3v4M16 3v4M3 10h18M9 15l2 2 4-4',ex:'M12 3l2.6 5.4 5.9.8-4.3 4.2 1 5.9-5.2-2.8-5.2 2.8 1-5.9-4.3-4.2 5.9-.8z'};
 function sheetRows(){
  const S=STAGE[stage],items=avgNames(),colsMax=avgSlots().map(mxOf),term=colsMax.reduce((a,b)=>a+b,0),em=exNow(),etA=etNow();
- const head=['م','اسم الطالب',...items,'المجموع','اختبار ١','اختبار ٢',S.examSum?'مجموع':'متوسط','الإجمالى','غياب'];
+ const head=['م','اسم الطالب',...items,'المجموع','اختبار ١','اختبار ٢',examSumNow()?'مجموع':'متوسط','الإجمالى','غياب'];
  const kinds=['n','n',...avgSlots().map(c=>'e'+c),'n','ex','ex','ex','n','n'];
  const tops=[...colsMax,term,em,em,etA,term+etA];
  const rows=[];for(let i=0;i<d.n;i++){const c=calc(i),e=d.e[i]||['',''];rows.push([i+1,(d.nm&&d.nm[i])||'',...c.it.map(show),show(c.sum),dig(e[0]),dig(e[1]),show(c.ex),show(c.all),dig(d.ab[i]||'')])}
  const NR=Math.max(36,d.n);for(let i=d.n;i<NR;i++){const r=[dig(i+1)];for(let k=1;k<head.length;k++)r.push('');rows.push(r)}
- return {head,kinds,tops:['','',...tops.map(v=>dig(v)),''],rows,short:'كشف المتوسط — '+(d?label(d):'')}}
+ return {head,kinds,tops:['','',...tops.map(v=>dig(v)),''],rows,short:(function(){try{return officialHead().short||('كشف المتوسط — '+(d?label(d):''))}catch(e){return 'كشف المتوسط — '+(d?label(d):'')}})()}}
 function pageImages(){
  const {head,kinds,tops,rows,short}=sheetRows(),W=1240,H=1754,m=50,per=36,rh=36,out=[];
  const wU=head.map((_,k)=>k===1?2.4:1),unit=(W-2*m)/wU.reduce((a,b)=>a+b,0);
@@ -1469,6 +1556,14 @@ function pageImages(){
   g.fillStyle='#fff';g.fillRect(0,0,W,H);g.textAlign='center';g.textBaseline='middle';g.direction='rtl';g.strokeStyle='#333';
   const text=(t,x,y,size,bold,color)=>{g.fillStyle=color||'#111';g.font=(bold?'700 ':'400 ')+size+'px Cairo,Tahoma,sans-serif';g.fillText(String(t),x,y)};
   const setFont=f=>{g.font='700 '+f+'px Cairo,Tahoma,sans-serif'};
+  const fitName=(t,rx,cy,maxW)=>{const str=String(t||'').trim();if(!str)return;
+   const set=f=>{g.font='400 '+f+'px Cairo,Tahoma,sans-serif'};
+   for(let f=15;f>=10;f--){set(f);if(g.measureText(str).width<=maxW){g.fillStyle='#111';g.fillText(str,rx,cy);return}}
+   const words=str.split(' ');let best=null;
+   for(let i2=1;i2<words.length;i2++){const a=words.slice(0,i2).join(' '),b2=words.slice(i2).join(' ');
+    for(let f=13;f>=9;f--){set(f);if(Math.max(g.measureText(a).width,g.measureText(b2).width)<=maxW){if(!best||f>best.f)best={f:f,a:a,b:b2};break}}}
+   if(best){set(best.f);g.fillStyle='#111';g.fillText(best.a,rx,cy-9);g.fillText(best.b,rx,cy+10);return}
+   set(9);g.fillStyle='#111';g.fillText(str,rx,cy)};
   const fitText=(t,cx,cy,maxW)=>{const str=String(t);const words=str.split(' ');
    setFont(19);
    if(g.measureText(str).width<=maxW){g.fillStyle='#111';g.fillText(str,cx,cy);return}
@@ -1495,22 +1590,25 @@ function pageImages(){
    g.strokeStyle='#d879ae';g.lineWidth=1.2;g.beginPath();g.moveTo(cx-r*0.40,cy+r*0.50);g.lineTo(cx+r*0.40,cy+r*0.50);g.stroke();
    g.fillStyle='#efeaf6';g.font='700 '+Math.round(r*0.145)+'px Cairo,Tahoma,sans-serif';g.fillText('English Teacher',cx,cy+r*0.64);
    g.restore();g.direction='rtl';g.textAlign='center';g.textBaseline='middle'};
-  badge(m+80,104,70);
   g.textAlign='right';
-  oh.lines.forEach((ln,k)=>text(ln,W-m,64+k*26,21,true,'#111'));
+  let hy=64;
+  oh.lines.forEach(ln=>{text(ln,W-m,hy,21,true,'#111');hy+=26});
   g.textAlign='center';
-  const tp=(function(t){const k=t.indexOf(' الصف ');return k<0?[t]:[t.slice(0,k+1),t.slice(k+1)]})(oh.title);
+  const tp=String(oh.title||'').split('\n').map(x2=>x2.trim()).filter(x2=>x2);
   const fitTitle=(t,y,maxF)=>{let f=maxF;for(;f>11;f--){g.font='700 '+f+'px Cairo,Tahoma,sans-serif';if(g.measureText(String(t)).width<=W-2*m-40)break}
    g.fillStyle='#111';g.fillText(String(t),W/2,y)};
-  tp.forEach((t,k)=>fitTitle(t,172+k*27,20));
-  text(short,W/2,236,27,true,'#111');
-  text(oh.year,W/2,264,18,false,'#111');
-  const TOP=292;
+  hy+=30;
+  tp.forEach(t=>{fitTitle(t,hy,20);hy+=27});
+  hy+=10;
+  if(oh.short)text(oh.short,W/2,hy,27,true,'#111');
+  hy+=28;
+  if(oh.year)text(oh.year,W/2,hy,18,false,'#111');
+  const TOP=hy+28;
   [head,tops,...rows.slice(p,p+per)].forEach((r,y)=>{const top=TOP+y*rh;
    r.forEach((v,k)=>{const x=colX(k),w=wU[k]*unit;
     if(y<2){g.fillStyle='#e6e3f5';g.fillRect(x,top,w,rh)}
     g.strokeStyle='#8a8a9a';g.strokeRect(x,top,w,rh);
-    if(k===1&&y>=2){g.textAlign='right';text(v,x+w-10,top+rh/2,15,false);g.textAlign='center';return}
+    if(k===1&&y>=2){g.textAlign='right';fitName(v,x+w-10,top+rh/2,w-18);g.textAlign='center';return}
     if(y===0){fitText(String(v),x+w/2,top+rh/2,w-6);return}
     text(v,x+w/2,top+rh/2,k===1?16:19,y<2,'#111')})});
   out.push(c.toDataURL('image/jpeg',0.92))}
@@ -1589,18 +1687,92 @@ document.addEventListener('input',function(e){const t=e.target;
  if(out&&window.MutationObserver)new MutationObserver(FIT.later).observe(out,{childList:true,subtree:true})})();
 let downloads=null;
 (async()=>{try{downloads=await window.claude.use('downloads')}catch(e){}})();
-async function printNow(){
+function pdfName(){return 'average-'+label(d).replace(/[^0-9]+/g,'-').replace(/^-|-$/g,'')+'-'+STAGE[stage].suffix}
+async function saveBlob(blob,name,okMsg){
+ try{if(downloads)await downloads.save({filename:name,data:blob});
+  else{const a=el('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{try{URL.revokeObjectURL(a.href);a.remove()}catch(e){}},5000)}
+  $('st').textContent=okMsg}
+ catch(e){$('st').textContent=e.code==='declined'?'اتلغى حفظ الملف':'ماقدرتش أحفظ الملف هنا، افتح التطبيق من المتصفح'}}
+async function downloadPdf(){
  if(!ready)return;
  if(!allPicked()){$('st').textContent='اختار الصف والفصل والأسبوع';return}
- const name='average-'+label(d).replace(/[^0-9]+/g,'-').replace(/^-|-$/g,'')+'-'+STAGE[stage].suffix+'.pdf';
- const blob=makePdf(pageImages());
- try{const file=new File([blob],name,{type:'application/pdf'});
-  if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:name});return}}
- catch(e){if(e.name==='AbortError')return}
- try{if(downloads)await downloads.save({filename:name,data:blob});
-  else{const a=el('a');a.href=URL.createObjectURL(blob);a.download=name;a.click()}
-  $('st').textContent='ملف PDF جاهز'}
- catch(e){$('st').textContent=e.code==='declined'?'اتلغى حفظ الملف':'ماقدرتش أحفظ الملف هنا، افتح التطبيق من المتصفح'}};
+ try{const blob=makePdf(pageImages());await saveBlob(blob,pdfName()+'.pdf','ملف PDF جاهز')}
+ catch(e){$('st').textContent='مش قادر أعمل الملف هنا'}}
+async function sharePdf(){
+ if(!ready)return;
+ if(!allPicked()){$('st').textContent='اختار الصف والفصل والأسبوع';return}
+ const name=pdfName()+'.pdf';
+ let blob=null;
+ try{blob=makePdf(pageImages())}catch(e){$('st').textContent='مش قادر أعمل الملف هنا';return}
+ try{
+  const file=new File([blob],name,{type:'application/pdf'});
+  if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:name});$('st').textContent='تمت المشاركة';return}
+  if(navigator.share){await navigator.share({files:[file],title:name});$('st').textContent='تمت المشاركة';return}
+ }catch(e){if(e&&e.name==='AbortError')return}
+ await saveBlob(blob,name,'مفيش مشاركة على الجهاز ده، الملف اتحفظ')}
+function crc32(u8){
+ const T=crc32.T||(crc32.T=(function(){const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=(c&1)?(0xEDB88320^(c>>>1)):(c>>>1);t[n]=c>>>0}return t})());
+ let c=0xFFFFFFFF;for(let i=0;i<u8.length;i++)c=T[(c^u8[i])&255]^(c>>>8);
+ return (c^0xFFFFFFFF)>>>0}
+function zipStore(files){
+ const enc=new TextEncoder(),parts=[],central=[];let off=0;
+ files.forEach(f=>{
+  const name=enc.encode(f.name),data=f.data||enc.encode(f.text||''),crc=crc32(data);
+  const lh=new DataView(new ArrayBuffer(30));
+  lh.setUint32(0,0x04034b50,true);lh.setUint16(4,20,true);lh.setUint16(6,0,true);lh.setUint16(8,0,true);
+  lh.setUint16(10,0,true);lh.setUint16(12,0x21,true);lh.setUint32(14,crc,true);lh.setUint32(18,data.length,true);lh.setUint32(22,data.length,true);
+  lh.setUint16(26,name.length,true);lh.setUint16(28,0,true);
+  parts.push(new Uint8Array(lh.buffer),name,data);
+  const ch=new DataView(new ArrayBuffer(46));
+  ch.setUint32(0,0x02014b50,true);ch.setUint16(4,20,true);ch.setUint16(6,20,true);ch.setUint16(8,0,true);ch.setUint16(10,0,true);
+  ch.setUint16(12,0,true);ch.setUint16(14,0x21,true);ch.setUint32(16,crc,true);ch.setUint32(20,data.length,true);ch.setUint32(24,data.length,true);
+  ch.setUint16(28,name.length,true);ch.setUint16(30,0,true);ch.setUint16(32,0,true);ch.setUint16(34,0,true);ch.setUint16(36,0,true);
+  ch.setUint32(38,0,true);ch.setUint32(42,off,true);
+  central.push(new Uint8Array(ch.buffer),name);
+  off+=30+name.length+data.length});
+ const cdStart=off;let cdSize=0;central.forEach(p=>cdSize+=p.length);
+ const eo=new DataView(new ArrayBuffer(22));
+ eo.setUint32(0,0x06054b50,true);eo.setUint16(4,0,true);eo.setUint16(6,0,true);eo.setUint16(8,files.length,true);eo.setUint16(10,files.length,true);
+ eo.setUint32(12,cdSize,true);eo.setUint32(16,cdStart,true);eo.setUint16(20,0,true);
+ const all=parts.concat(central,[new Uint8Array(eo.buffer)]);
+ let total=0;all.forEach(p=>total+=p.length);
+ const buf=new Uint8Array(total);let o=0;all.forEach(p=>{buf.set(p,o);o+=p.length});
+ return new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})}
+function makeXlsx(){
+ const R=sheetRows(),head=R.head,tops=R.tops,rows=R.rows;
+ const lat=x=>String(x==null?'':x).replace(/[\u0660-\u0669]/g,c=>String(c.charCodeAt(0)-0x0660)).replace(/[\u06F0-\u06F9]/g,c=>String(c.charCodeAt(0)-0x06F0));
+ const esc=x=>lat(x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+ const cn=n=>{let s2='';n++;while(n>0){const m=(n-1)%26;s2=String.fromCharCode(65+m)+s2;n=Math.floor((n-1)/26)}return s2};
+ const cell=(v,r,c)=>{const t=lat(v),plain=t.replace(/[\u200E\u200F\u202A-\u202E]/g,''),ref=cn(c)+r;
+  if(plain!==''&&/^-?\d+(\.\d+)?$/.test(plain))return '<c r="'+ref+'"><v>'+plain+'</v></c>';
+  return '<c r="'+ref+'" t="inlineStr"><is><t xml:space="preserve">'+esc(v)+'</t></is></c>'};
+ const L=[];
+ const ohX=(function(){try{return officialHead()}catch(e){return null}})();
+ const topX=[];
+ if(ohX){[ohX.gov,ohX.adm,ohX.sch].forEach(v=>{if(v)topX.push(v)});
+  if(ohX.title)topX.push(String(ohX.title).split('\n').map(z=>z.trim()).filter(z=>z).join(' '));
+  if(ohX.short)topX.push(ohX.short);
+  if(ohX.year)topX.push(ohX.year)}
+ if(!topX.length)topX.push(R.short);
+ let rn=0;
+ topX.forEach(v=>{rn++;L.push('<row r="'+rn+'">'+cell(v,rn,0)+'</row>')});
+ rn++;const hr=rn;
+ L.push('<row r="'+hr+'">'+head.map((v,i)=>'<c r="'+cn(i)+hr+'" t="inlineStr"><is><t>'+esc(v)+'</t></is></c>').join('')+'</row>');
+ rn++;const tr2=rn;
+ L.push('<row r="'+tr2+'">'+tops.map((v,i)=>cell(v,tr2,i)).join('')+'</row>');
+ rows.forEach((r,ri)=>{const rr=tr2+1+ri;L.push('<row r="'+rr+'">'+r.map((v,i)=>cell(v,rr,i)).join('')+'</row>')});
+ const cols='<cols><col min="1" max="1" width="6" customWidth="1"/><col min="2" max="2" width="34" customWidth="1"/><col min="3" max="'+Math.max(3,head.length)+'" width="11" customWidth="1"/></cols>';
+ const sheet='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetPr><pageSetUpPr fitToPage="1"/></sheetPr><sheetViews><sheetView rightToLeft="1" workbookViewId="0"/></sheetViews><sheetFormatPr defaultRowHeight="20"/>'+cols+'<sheetData>'+L.join('')+'</sheetData><pageMargins left="0.3" right="0.3" top="0.4" bottom="0.4" header="0.2" footer="0.2"/><pageSetup paperSize="9" orientation="landscape" fitToWidth="1" fitToHeight="0"/></worksheet>';
+ const ct='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/></Types>';
+ const rels='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>';
+ const wb='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="كشف المتوسط" sheetId="1" r:id="rId1"/></sheets></workbook>';
+ const wbr='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/></Relationships>';
+ return zipStore([{name:'[Content_Types].xml',text:ct},{name:'_rels/.rels',text:rels},{name:'xl/workbook.xml',text:wb},{name:'xl/_rels/workbook.xml.rels',text:wbr},{name:'xl/worksheets/sheet1.xml',text:sheet}])}
+async function saveXlsx(){
+ if(!ready)return;
+ if(!allPicked()){$('st').textContent='اختار الصف والفصل والأسبوع';return}
+ try{const blob=makeXlsx();await saveBlob(blob,pdfName()+'.xlsx','ملف Excel جاهز — يفتح ويتعدل على الإكسل')}
+ catch(e){$('st').textContent='مش قادر أعمل ملف الإكسل هنا'}}
 
 /* ---------- v23: tappable icon pickers ---------- */
 const PICKS={s:{title:'اختر المرحلة'},g:{title:'اختر الصف',sel:'grade'},c:{title:'اختر الفصل',sel:'cls'},w:{title:'اختر الأسبوع',sel:'view'}};
@@ -1681,6 +1853,9 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('setup').hidden&&prof.nam
 $('pkG').onclick=()=>openPick('g');$('pkC').onclick=()=>openPick('c');$('pkW').onclick=()=>openPick('w');
 $('pkE').onclick=()=>{pk.w=true;v=EXM;$('view').value=String(v);render()};
 $('pkA').onclick=()=>{pk.w=true;v=AVG;$('view').value=String(v);render()};
+if($('exmSum'))$('exmSum').onclick=()=>setExm('sum');
+if($('exmAvg'))$('exmAvg').onclick=()=>setExm('avg');
+try{syncExMode()}catch(e){}
 $('pkX').onclick=closePick;
 $('pick').addEventListener('click',e=>{if(e.target===$('pick'))closePick()});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('pick').hidden)closePick()});
@@ -1830,7 +2005,7 @@ load();
  paint();
  if('serviceWorker' in navigator){
   let updT=0,sw=null,apply=null;
-  const BUILD='v55';
+  const BUILD='v56';
   const hadCtl=!!navigator.serviceWorker.controller;
   const box=()=>document.getElementById('upd');
   const showUpd=(msg,auto,tap)=>{
