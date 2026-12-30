@@ -616,12 +616,6 @@ a.mrow{text-decoration:none;box-sizing:border-box}
  #out table.sheet:not(.official) th:last-child,#out table.sheet:not(.official) td:last-child{width:14%!important}
  #out table.sheet:not(.official) th:first-child,#out table.sheet:not(.official) td:first-child{width:20px!important}
  #out table.sheet:not(.official) td input.nm{padding:0 3px!important}
- #out table.sheet.secweek{table-layout:auto!important}
- #out table.sheet.secweek th{height:auto!important;min-height:42px;white-space:normal!important;padding:1px 0!important}
- #out table.sheet.secweek th:first-child,#out table.sheet.secweek td:first-child{width:20px!important;min-width:20px!important}
- #out table.sheet.secweek th:nth-child(2),#out table.sheet.secweek td:nth-child(2){width:auto!important;min-width:94px!important}
- #out table.sheet.secweek th.el,#out table.sheet.secweek td{min-width:46px!important}
- #out table.sheet.secweek th:last-child,#out table.sheet.secweek td:last-child{width:auto!important;min-width:48px!important}
 }
 /* short header words on the phone, the full words everywhere else */
 #out table.sheet.official th .lblS{display:none}
@@ -683,6 +677,37 @@ body.voicing #micFab{display:none}
 #vOk{background:linear-gradient(135deg,#a8defa,#d1f4e0);color:#35304a}
 #vOk:disabled{opacity:.45}
 #vAgain{background:var(--sub);border:1.5px solid var(--line);color:var(--ink)}
+
+/* ===== v49: one type + sizing scale for every sheet and stage ===== */
+@media (max-width:819.98px){
+ /* header + cell + number + input + name: one family, one size scale everywhere */
+ #out table.sheet{--fs-h:11px;--fs-c:13px;--fs-nm:12.5px;--rh:40px}
+ #out table.sheet th{font-size:var(--fs-h)!important;font-weight:800!important;line-height:1.2!important;height:auto!important;min-height:34px;padding:2px 1px!important;white-space:normal!important;overflow:hidden!important;text-overflow:clip!important;text-align:center!important;vertical-align:middle}
+ #out table.sheet td{height:var(--rh)!important;padding:0 1px!important;font-size:var(--fs-c)!important;font-weight:700;text-align:center}
+ #out table.sheet td input{font-size:var(--fs-c)!important;font-weight:700!important;height:30px!important;width:100%!important;min-width:0!important;margin:0!important;padding:0 2px!important;text-align:center!important}
+ #out table.sheet td b{font-size:var(--fs-c)!important;font-weight:800!important}
+ #out table.sheet input.nm{font-size:11px!important;font-weight:700!important;height:32px!important;text-align:right!important;padding:0 6px!important}
+ #out table.sheet th:first-child,#out table.sheet td:first-child{width:22px!important;min-width:22px!important;font-size:12px!important;font-weight:800!important}
+ /* week + exam: the name column and the row number hold a fixed share, so a long name
+    can never push the item columns; the item columns split what is left evenly */
+ #out table.sheet.week th:nth-child(2),#out table.sheet.week td:nth-child(2){width:112px!important}
+ #out table.sheet.exam th:nth-child(2),#out table.sheet.exam td:nth-child(2){width:112px!important}
+ #out table.sheet.week th:last-child,#out table.sheet.week td:last-child,
+ #out table.sheet.exam th:last-child,#out table.sheet.exam td:last-child{width:48px!important}
+ #out table.sheet.week th.el{min-width:44px;padding:1px 0!important}
+ #out table.sheet .hcol{font-size:11px!important;line-height:1.2!important}
+ /* average sheet: same scale as every other sheet, natural column widths,
+    scrolls sideways inside its card with the row number and name pinned */
+ #out .official-scroll{overflow-x:auto!important;overflow-y:hidden}
+ #out table.sheet.official{table-layout:auto!important;width:auto!important;min-width:100%!important}
+ #out table.sheet.official th{font-size:11px!important;line-height:1.2!important;height:auto!important;min-height:32px;white-space:normal!important;overflow-wrap:anywhere!important;overflow:visible!important;padding:3px 2px!important;font-weight:800!important}
+ #out table.sheet.official td{height:34px!important;font-size:13px!important;padding:0 2px!important}
+ #out table.sheet.official td input,#out table.sheet.official td input.nm{font-size:13px!important;height:28px!important;padding:0 3px!important;font-weight:700!important}
+ #out table.sheet.official td b{font-size:13px!important;font-weight:800!important}
+ #out table.sheet.official th:first-child,#out table.sheet.official td:first-child{width:20px!important;min-width:20px!important;font-size:11px!important;position:sticky;inset-inline-start:0;z-index:4;background:#fff}
+ #out table.sheet.official th:nth-child(2),#out table.sheet.official td:nth-child(2){width:150px!important;min-width:150px!important;position:sticky;inset-inline-start:20px;z-index:4;background:#fff;box-shadow:-3px 0 6px rgba(0,0,0,.07)}
+  #out table.sheet.official th:nth-child(n+3),#out table.sheet.official td:nth-child(n+3){width:auto!important;min-width:46px!important}
+}
 </style>
 </head>
 <body><main>
@@ -1107,7 +1132,9 @@ function render(){
   if(stage===2&&ready){const ab=el('button');ab.type='button';ab.className='haddbtn';ab.textContent='+ زود عمود';ab.onclick=()=>addCol();$('wk').append(ab)}}const hint=$('mxhint');
  if(isWk(v)){hint.hidden=false;hint.textContent='درجة كل عمود من الرقم اللي فوق — اكتبوا الرقم اللي عايزينه (من '+dig(1)+' لـ '+dig(MX_LIMIT)+')'}
  else if(v===EXM){hint.hidden=false;hint.textContent='درجة الاختبار الواحد من الرقم اللي فوق — اكتبوا الرقم اللي عايزينه (من '+dig(1)+' لـ '+dig(MX_LIMIT)+')'}
- else if(v===AVG){hint.hidden=false;hint.textContent='صف «الدرجة» = أقصى درجة لكل عنصر في المرحلة دي، وبتتحدد من كشف الأسبوع'}
+ else if(v===AVG){hint.hidden=false;hint.textContent='صف «الدرجة» = أقصى درجة لكل عنصر في المرحلة دي، وبتتحدد من كشف الأسبوع';
+  const sc=$('out').querySelector('.official-scroll');
+  if(sc&&sc.scrollWidth>sc.clientWidth+4)hint.textContent+=' — اسحبوا الجدول يمين وشمال تشوفوا باقي الأعمدة'}
  else hint.hidden=true;
  $('cnt').value=cntTouched?String(d.n):'';$('cnt').disabled=!ready}
 function setColName(c,v){
