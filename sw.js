@@ -2,7 +2,7 @@
    v53: counters print Latin digits, always with the number (page BUILD='v53'). */
    v51: an update must reach the teacher on her next open with a connection,
    and a page left running an older build is moved onto the new one by itself. */
-const VERSION = 'grades-shell-v76';
+const VERSION = 'grades-shell-v77';
 const PREFIX = 'grades-shell-';
 const FONT_CSS = 'https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&family=Poppins:wght@800&display=swap';
 const SHELL = [
