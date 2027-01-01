@@ -2262,7 +2262,7 @@ load();
  try{new MutationObserver(paint).observe(document.documentElement,{attributes:true,attributeFilter:['data-mode']})}catch(e){}
  paint();
  if('serviceWorker' in navigator){
-  const BUILD='v66',APPVER='1.9.13';
+  const BUILD='v67',APPVER='1.9.14';
   const NEW='فيه نسخة جديدة من التطبيق — دوس هنا عشان تحدّث';
   let sw=null,latest=null,seen=0;
   const box=()=>document.getElementById('upd');
@@ -3582,30 +3582,5 @@ header.b3 .yr{padding:1px 5px!important;margin-inline-start:4px!important}
  if(document.readyState!=='loading')setTimeout(fit,60);else addEventListener('DOMContentLoaded',function(){setTimeout(fit,60)});
 })();
 </script>
-<style id="v66mic">
-/* v66: the voice button no longer floats over the sheet — it sits in the strip above the
-   table, so it can never cover a row. Same button, same action. */
-#wk #micFab{position:static!important;inset:auto!important;right:auto!important;bottom:auto!important;
- width:auto!important;height:auto!important;min-height:0!important;padding:9px 14px!important;
- border-radius:12px!important;margin:0 0 10px!important;display:inline-flex!important;align-items:center;
- gap:8px!important;box-shadow:0 3px 10px #35304a22!important;z-index:auto!important}
-#wk #micFab span{display:inline!important;font:700 14px Cairo,Tahoma,sans-serif!important;color:inherit!important}
-#wk #micFab svg{width:18px!important;height:18px!important}
-</style>
-<script id="v66micdock">
-(function(){
- var fab=null,q=null;
- function ensure(){
-  if(!fab||!fab.isConnected){var f=document.getElementById('micFab');if(f)fab=f}
-  if(!fab)return;
-  var strip=document.getElementById('wk');
-  if(!strip)return;
-  if(fab.parentElement!==strip)strip.insertBefore(fab,strip.firstChild);
- }
- function schedule(){if(q)return;q=requestAnimationFrame(function(){q=null;try{ensure()}catch(e){}})}
- new MutationObserver(schedule).observe(document.body,{childList:true,subtree:true});
- addEventListener('DOMContentLoaded',function(){setTimeout(schedule,200)});
- setTimeout(schedule,300);
-})();
-</script>
+
 </body></html>
