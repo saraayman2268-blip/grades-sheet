@@ -26,8 +26,11 @@
    v73: a restore now takes effect (the reload used to save the old state over it), a backup
    with nothing in it is refused, and leaving the app can no longer save an empty state over
    stored class lists (BUILD v73).
-   v74: the import row is pink like the app's other action rows, in day and night mode (BUILD v74). */
-const VERSION = 'grades-shell-v74';
+   v74: the import row is pink like the app's other action rows, in day and night mode (BUILD v74).
+   v75: the Excel file picker shows every file again - the app no longer narrows the Android
+   chooser to a MIME type, which was greying out .xlsx from WhatsApp, Drive and Downloads -
+   and the import reads the file by its bytes instead of its name (BUILD v75). */
+const VERSION = 'grades-shell-v75';
 const PREFIX = 'grades-shell-';
 const FONT_CSS = 'https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&family=Poppins:wght@800&display=swap';
 const SHELL = [

@@ -2303,7 +2303,7 @@ load();
  try{new MutationObserver(paint).observe(document.documentElement,{attributes:true,attributeFilter:['data-mode']})}catch(e){}
  paint();
  if('serviceWorker' in navigator){
-  const BUILD='v74',APPVER='1.9.19';
+  const BUILD='v75',APPVER='1.9.20';
   const NEW='فيه نسخة جديدة من التطبيق — دوس هنا عشان تحدّث';
   let sw=null,latest=null,seen=0;
   const box=()=>document.getElementById('upd');
@@ -3744,7 +3744,7 @@ header .by{min-width:0!important}
   <div class="xfoot"><button type="button" id="xcancel">إلغاء</button><button type="button" id="xok" disabled>استورد</button></div>
  </div>
 </div>
-<input type="file" id="xfile" accept=".xlsx,.csv,text/csv" hidden>
+<input type="file" id="xfile" hidden>
 <script id="v72import">
 (function(){
  var Q=function(id){return document.getElementById(id)};
@@ -3944,8 +3944,18 @@ header .by{min-width:0!important}
   var name=(file.name||'').toLowerCase();
   try{
    var buf=await file.arrayBuffer();
-   var rows;
-   if(name.slice(-4)==='.csv'){ rows=parseCsv(new TextDecoder().decode(buf)) }
+   var rows, head=new Uint8Array(buf,0,Math.min(4,buf.byteLength));
+   var isZip=head.length>3&&head[0]===0x50&&head[1]===0x4b&&head[2]===0x03&&head[3]===0x04;
+   if(!isZip){
+    /* not a zip: a text file - but an .xls or a renamed picture is binary, and reading that
+       as text would fill the sheet with rubbish, so anything that is not clean text is refused */
+    var txt=new TextDecoder('utf-8',{fatal:false}).decode(buf);
+    var bad=(txt.match(/\uFFFD/g)||[]).length;
+    if(txt.indexOf('\u0000')>=0||bad>Math.max(4,txt.length*0.02)) throw new Error('notzip');
+    rows=parseCsv(txt);
+    /* a single line is not a list of names - that is a file that happens to be text */
+    if(rows.filter(function(r){return r.some(function(c){return String(c.val).trim()!==''})}).length<2) throw new Error('notzip');
+   }
    else{
     var files=await unzip(buf);
     var sheetKey=Object.keys(files).filter(function(k){return /^xl\/worksheets\/sheet\d+\.xml$/.test(k)}).sort()[0];
@@ -3959,9 +3969,9 @@ header .by{min-width:0!important}
    Q('ximp').hidden=false;
   }catch(e){
    Q('ximp').hidden=true;
-   var m={notzip:'الملف ده مش مقروء — لو ملف إكسيل، افتحه واحفظه من جديد بصيغة xlsx.',
+   var m={notzip:'الملف ده مش مقروء — لو ملف إكسيل قديم (xls)، افتحه واحفظه من جديد بصيغة xlsx.',
           nosheet:'الملف ده مش مقروء — مفيش ورقة بيانات جواه.',
-          empty:'الملف ده مفيهوش أسماء في أي عمود.',
+          empty:'الملف ده مفيهوش أسماء في أي عمود — لو ملف إكسيل قديم (xls)، احفظه بصيغة xlsx وجرّب تاني.',
           nobrowser:'المتصفح ده مش بيقرأ ملفات إكسيل.'}[e&&e.message]||'مش قادر أقرأ الملف ده. اتأكد إنه ملف إكسيل xlsx أو csv.';
    say(m); alert(m);
   }
