@@ -2303,7 +2303,7 @@ load();
  try{new MutationObserver(paint).observe(document.documentElement,{attributes:true,attributeFilter:['data-mode']})}catch(e){}
  paint();
  if('serviceWorker' in navigator){
-  const BUILD='v73',APPVER='1.9.18';
+  const BUILD='v74',APPVER='1.9.19';
   const NEW='فيه نسخة جديدة من التطبيق — دوس هنا عشان تحدّث';
   let sw=null,latest=null,seen=0;
   const box=()=>document.getElementById('upd');
@@ -3699,10 +3699,18 @@ header .by{min-width:0!important}
 })();
 </script>
 <style id="v72x">
-#xlrow .pick{min-height:48px;background:#eef7ff;border-color:#bfdcf0}
-#xlrow .pick .pv{color:#1a6b99}
-#xlrow .pick .pi{background:#fff;border-color:#bfdcf0;color:#1a6b99}
-#xlrow .pick:active{background:#e2f0fb}
+/* v74: the import row follows the app's own palette in both modes - pink like the other
+   action rows, no white card in night mode, and a label that keeps its contrast there. */
+#xlrow .pick{min-height:48px;background:var(--card);border:1.5px solid #ff99c8}
+#xlrow .pick .pl{color:#7a4a99}
+#xlrow .pick .pv{color:#c2185b}
+#xlrow .pick .pi{background:#ffe6f1;border-color:#ffc2dc;color:#c2185b}
+#xlrow .pick:active{background:#fff0f7}
+[data-mode=dark] #xlrow .pick{background:var(--card);border-color:#ff99c8}
+[data-mode=dark] #xlrow .pick .pl{color:#ffd9ea}
+[data-mode=dark] #xlrow .pick .pv{color:#ffb8d9}
+[data-mode=dark] #xlrow .pick .pi{background:#ff99c81f;border-color:#ff99c8;color:#ffb8d9}
+[data-mode=dark] #xlrow .pick:active{background:#3a2f4d}
 #ximp{position:fixed;inset:0;z-index:70;background:#35304a80;display:flex;align-items:flex-end;justify-content:center;padding:12px}
 #ximp[hidden]{display:none!important}
 #ximp .xwrap{background:var(--card,#fff);color:var(--ink,#241f3d);border-radius:18px;width:100%;max-width:460px;max-height:86vh;display:flex;flex-direction:column;box-shadow:0 12px 34px #35304a66}

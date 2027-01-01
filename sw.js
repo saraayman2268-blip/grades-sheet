@@ -25,8 +25,9 @@
    guide's eight pictures are in the offline shell list (BUILD v72).
    v73: a restore now takes effect (the reload used to save the old state over it), a backup
    with nothing in it is refused, and leaving the app can no longer save an empty state over
-   stored class lists (BUILD v73). */
-const VERSION = 'grades-shell-v73';
+   stored class lists (BUILD v73).
+   v74: the import row is pink like the app's other action rows, in day and night mode (BUILD v74). */
+const VERSION = 'grades-shell-v74';
 const PREFIX = 'grades-shell-';
 const FONT_CSS = 'https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&family=Poppins:wght@800&display=swap';
 const SHELL = [
