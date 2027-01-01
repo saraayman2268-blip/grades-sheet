@@ -18,8 +18,10 @@
    v68: the header's occasion layer is visible again (an old rule had it at display:none).
    v69: the motion belongs to the bar only — the mascot is still again (BUILD v69).
    v70: the body's install/share row is gone (both live in the menu), the home type is a step
-   smaller and no label ends in an ellipsis (BUILD v70). */
-const VERSION = 'grades-shell-v70';
+   smaller and no label ends in an ellipsis (BUILD v70).
+   v71: the eight guide pictures are separate files now, fetched when the guide is opened and
+   kept by this worker for offline use (BUILD v71). */
+const VERSION = 'grades-shell-v71';
 const PREFIX = 'grades-shell-';
 const FONT_CSS = 'https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&family=Poppins:wght@800&display=swap';
 const SHELL = [
