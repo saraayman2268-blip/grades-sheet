@@ -2262,7 +2262,7 @@ load();
  try{new MutationObserver(paint).observe(document.documentElement,{attributes:true,attributeFilter:['data-mode']})}catch(e){}
  paint();
  if('serviceWorker' in navigator){
-  const BUILD='v65',APPVER='1.9.12';
+  const BUILD='v66',APPVER='1.9.13';
   const NEW='فيه نسخة جديدة من التطبيق — دوس هنا عشان تحدّث';
   let sw=null,latest=null,seen=0;
   const box=()=>document.getElementById('upd');
@@ -3466,4 +3466,146 @@ header.b3 .yr{padding:1px 5px!important;margin-inline-start:4px!important}
    ro.observe(document.querySelector('#hrow')||document.body);
  }catch(e){}
 })();
-</script></body></html>
+</script><style id="v66type">
+/* v66: one type scale for the three sheets. Cell text, header text and row height are
+   shared by the weekly, the exam and the average sheet; the fit script below only ever
+   shrinks a value down to its floor and then widens that column. */
+#out table.sheet{--sh-fs:13px;--sh-fsh:11px;--sh-rh:40px;--sh-rh-h:46px;--sh-name:120px}
+#out table.sheet th{font-size:var(--sh-fsh)!important;line-height:1.15!important;height:var(--sh-rh-h)!important;padding:3px 2px!important;white-space:normal!important;overflow-wrap:anywhere}
+#out table.sheet td{font-size:var(--sh-fs)!important;height:var(--sh-rh)!important;padding:2px!important;vertical-align:middle!important}
+#out table.sheet td input{font-size:var(--sh-fs)!important;height:calc(var(--sh-rh) - 10px)!important;min-width:0!important;width:100%!important;box-sizing:border-box}
+#out table.sheet td b{font-size:var(--sh-fs)!important;line-height:1.1!important;display:inline-block;max-width:100%}
+#out table.sheet td .nm{font-size:var(--sh-fs)!important;line-height:1.12!important;white-space:normal!important;overflow-wrap:anywhere;text-align:right}
+#out table.sheet tr.mxrow td,#out table.sheet tr.mxrow td input{font-size:var(--sh-fsh)!important}
+#out table.sheet.week th,#out table.sheet.week td,#out table.sheet.exam th,#out table.sheet.exam td,
+#out table.sheet.official th,#out table.sheet.official td{height:var(--sh-rh)!important}
+#out table.sheet.official th,#out table.sheet.week th,#out table.sheet.exam th{height:var(--sh-rh-h)!important}
+#out table.sheet.official td input,#out table.sheet.week td input,#out table.sheet.exam td input{font-size:var(--sh-fs)!important;height:calc(var(--sh-rh) - 10px)!important}
+#out table.sheet.official th{font-size:var(--sh-fsh)!important}
+#out table.sheet th:nth-child(2),#out table.sheet td:nth-child(2){min-width:var(--sh-name)!important}
+#out table.sheet td .chip{font-size:inherit!important}
+#out table.sheet td .chip span{font-size:var(--sh-fsh)!important}
+</style>
+<script id="v66fit">
+(function(){
+ var MIN=9, MINNAME=9, STEP=0.5, NAME_CAP=190;
+ /* the phone's text scale is applied by the WebView after layout, so fit against a
+    slightly larger text box than the one measured here */
+ var SAFETY=1.2;
+ function px(v){return parseFloat(v)||0}
+ function textW(el){
+  if(el.tagName==='INPUT')return el.scrollWidth;
+  var rg=document.createRange();rg.selectNodeContents(el);
+  var w=rg.getBoundingClientRect().width;
+  return Math.ceil(w);
+ }
+ function shrink(el,base,avail,floor){
+  var f=base;
+  el.style.setProperty('font-size',f+'px','important');
+  var guard=0;
+  while(f>floor&&textW(el)>avail&&guard++<40){f=Math.max(floor,+(f-STEP).toFixed(2));el.style.setProperty('font-size',f+'px','important')}
+  return {f:f,over:textW(el)-avail};
+ }
+ function fitTable(t){
+  var cs=getComputedStyle(t);
+  var base=px(cs.getPropertyValue('--sh-fs'))||13, baseH=px(cs.getPropertyValue('--sh-fsh'))||11;
+  var cells=Array.prototype.slice.call(t.querySelectorAll('th,td'));
+  var grow={};
+  cells.forEach(function(c){
+   var isHead=c.tagName==='TH', isName=(c.cellIndex===1);
+   if(isName){
+    /* the name column has its own rule: fit the name into two lines, never let it
+       squeeze the number columns */
+    var nm=c.querySelector('.nm,input');
+    if(nm){
+     var inner0=c.querySelectorAll('.nm,input');
+     var avail0=c.clientWidth-px(getComputedStyle(c).paddingLeft)-px(getComputedStyle(c).paddingRight)-3;
+     if(avail0>0){
+      var prevWS=nm.style.whiteSpace;
+      nm.style.whiteSpace='nowrap';
+      var full=textW(nm);
+      nm.style.whiteSpace=prevWS;
+      var b0=base;
+      nm.style.setProperty('font-size',b0+'px','important');
+      var want=Math.ceil(Math.min(full,Math.ceil(full/2)+6)/SAFETY)+8;
+      if(want>avail0){
+       nm.style.setProperty('font-size',b0+'px','important');
+       var sh2=shrink(nm,b0,Math.min(want,NAME_CAP)-8,MINNAME);
+      }
+      grow[1]=Math.max(grow[1]||0,Math.min(want,NAME_CAP)-Math.round(c.getBoundingClientRect().width)+3);
+     }
+    }
+    return;
+   }
+   var inner=Array.prototype.slice.call(c.querySelectorAll('input,b,.nm,span'));
+   var avail=c.clientWidth-px(getComputedStyle(c).paddingLeft)-px(getComputedStyle(c).paddingRight)-3-(c.tagName==='TH'?2:0);
+   if(avail<=0)return;
+   var need=0,worst=null;
+   inner.forEach(function(el){
+    var b=isHead?baseH:base;
+    el.style.removeProperty('font-size');
+    var r=shrink(el,b,avail/SAFETY,isName?MINNAME:MIN);
+    if(r.over>need){need=r.over;worst=el}
+   });
+   if(worst&&need>0){
+    var col=c.cellIndex;
+    grow[col]=Math.max(grow[col]||0,Math.ceil(need)+6);
+   }
+  });
+  Object.keys(grow).forEach(function(col){
+   var extra=grow[col];
+   var head=t.querySelector('tr th:nth-child('+(+col+1)+')');
+   var cell=t.querySelector('tr td:nth-child('+(+col+1)+')');
+   var cur=0;
+   if(cell)cur=Math.max(cur,cell.getBoundingClientRect().width);
+   if(head)cur=Math.max(cur,head.getBoundingClientRect().width);
+   var w=Math.ceil(cur+extra+3);
+   if(+col===1)w=Math.min(w,NAME_CAP);
+   var set=function(e){if(!e)return;e.style.setProperty('min-width',w+'px','important');e.style.setProperty('width',w+'px','important')};
+   set(head);
+   Array.prototype.forEach.call(t.querySelectorAll('tr'),function(r){set(r.cells[+col])});
+  });
+ }
+ function fit(){
+  var t=document.querySelector('#out table.sheet');
+  if(!t)return;
+  try{fitTable(t)}catch(e){}
+  try{clearTimeout(fit._t2);fit._t2=setTimeout(function(){try{fitTable(t)}catch(e){}},160)}catch(e){}
+ }
+ window.__v66fit=fit;
+ var out=document.getElementById('out');
+ if(out){
+  var q=null;
+  new MutationObserver(function(){if(q)return;q=requestAnimationFrame(function(){q=null;fit()})}).observe(out,{childList:true,subtree:true});
+ }
+ addEventListener('resize',function(){fit()});
+ if(document.readyState!=='loading')setTimeout(fit,60);else addEventListener('DOMContentLoaded',function(){setTimeout(fit,60)});
+})();
+</script>
+<style id="v66mic">
+/* v66: the voice button no longer floats over the sheet — it sits in the strip above the
+   table, so it can never cover a row. Same button, same action. */
+#wk #micFab{position:static!important;inset:auto!important;right:auto!important;bottom:auto!important;
+ width:auto!important;height:auto!important;min-height:0!important;padding:9px 14px!important;
+ border-radius:12px!important;margin:0 0 10px!important;display:inline-flex!important;align-items:center;
+ gap:8px!important;box-shadow:0 3px 10px #35304a22!important;z-index:auto!important}
+#wk #micFab span{display:inline!important;font:700 14px Cairo,Tahoma,sans-serif!important;color:inherit!important}
+#wk #micFab svg{width:18px!important;height:18px!important}
+</style>
+<script id="v66micdock">
+(function(){
+ var fab=null,q=null;
+ function ensure(){
+  if(!fab||!fab.isConnected){var f=document.getElementById('micFab');if(f)fab=f}
+  if(!fab)return;
+  var strip=document.getElementById('wk');
+  if(!strip)return;
+  if(fab.parentElement!==strip)strip.insertBefore(fab,strip.firstChild);
+ }
+ function schedule(){if(q)return;q=requestAnimationFrame(function(){q=null;try{ensure()}catch(e){}})}
+ new MutationObserver(schedule).observe(document.body,{childList:true,subtree:true});
+ addEventListener('DOMContentLoaded',function(){setTimeout(schedule,200)});
+ setTimeout(schedule,300);
+})();
+</script>
+</body></html>

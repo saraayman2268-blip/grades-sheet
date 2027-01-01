@@ -11,8 +11,10 @@
    v64: one «ثبت التطبيق» row in the menu: on Android it fetches and installs the APK, on
    iPhone and desktop it runs the browser install prompt (page BUILD v64).
    v65: the install row is driven by its own hidden attribute (the old CSS kept it off the
-   page), and the wording that addressed the teacher in the feminine is now neutral (BUILD v65). */
-const VERSION = 'grades-shell-v65';
+   page), and the wording that addressed the teacher in the feminine is now neutral (BUILD v65).
+   v66: one type scale for the three sheets (13px cells, 11px headers, 40px rows, 46px header
+   rows) and a fit pass that shrinks a value to 9px before it widens its column (BUILD v66). */
+const VERSION = 'grades-shell-v66';
 const PREFIX = 'grades-shell-';
 const FONT_CSS = 'https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&family=Poppins:wght@800&display=swap';
 const SHELL = [
