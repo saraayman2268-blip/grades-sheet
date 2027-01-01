@@ -9,8 +9,10 @@
    v63: the usage guide is the eight picture steps, and the app checks for an update on every
    resume and on network reconnect instead of only on the first page load (page BUILD v63).
    v64: one «ثبت التطبيق» row in the menu: on Android it fetches and installs the APK, on
-   iPhone and desktop it runs the browser install prompt (page BUILD v64). */
-const VERSION = 'grades-shell-v64';
+   iPhone and desktop it runs the browser install prompt (page BUILD v64).
+   v65: the install row is driven by its own hidden attribute (the old CSS kept it off the
+   page), and the wording that addressed the teacher in the feminine is now neutral (BUILD v65). */
+const VERSION = 'grades-shell-v65';
 const PREFIX = 'grades-shell-';
 const FONT_CSS = 'https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&family=Poppins:wght@800&display=swap';
 const SHELL = [
