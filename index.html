@@ -2234,7 +2234,7 @@ load();
  try{new MutationObserver(paint).observe(document.documentElement,{attributes:true,attributeFilter:['data-mode']})}catch(e){}
  paint();
  if('serviceWorker' in navigator){
-  const BUILD='v61',APPVER='1.9.8';
+  const BUILD='v62',APPVER='1.9.9';
   const NEW='فيه نسخة جديدة من التطبيق — دوس هنا عشان تحدّث';
   let sw=null,latest=null,seen=0;
   const box=()=>document.getElementById('upd');
@@ -3366,4 +3366,76 @@ header.off .hmk{width:0!important;height:0!important;padding:0!important;margin:
 /* the new art is a clean cut-out: no halo, and it fills the box */
 .hmk:not(.occart):before{display:none!important}
 .hmk:not(.occart){padding:2px!important}
-</style></body></html>
+</style><style id="v62bar">
+/* v62 - the bar keeps its shape at every width and every system text scale.
+   The credit never wraps. The mascot gives way first, and only as much as needed;
+   then the chrome compacts; only as a last resort does the text shrink a little.
+   Nothing else about the approved bar changes: no line-height, spacing or font change. */
+header{flex-wrap:nowrap!important}
+header .by{min-width:0!important;flex:1 1 auto!important}
+#byName{display:block!important;white-space:nowrap!important;overflow:visible!important}
+header .by small.role{flex-wrap:nowrap!important;white-space:nowrap!important;min-width:0!important}
+header .by small.role>span{white-space:nowrap!important}
+header .hmk{flex:0 0 auto!important}
+header #menuBtn{flex:0 0 auto!important}
+header .yr{flex:0 0 auto!important;white-space:nowrap!important}
+header.b3{gap:4px!important}
+header.b3 #menuBtn{width:34px!important;height:34px!important}
+header.b3 .yr{padding:1px 5px!important;margin-inline-start:4px!important}
+</style><script id="v62fit">
+(function(){
+ var busy=false;
+ function fit(){
+  if(busy) return; busy=true;
+  try{
+   var hdr=document.querySelector('#hrow header')||document.querySelector('header');
+   if(!hdr) return;
+   var by=hdr.querySelector('.by'), nm=document.getElementById('byName');
+   var role=by&&by.querySelector('small.role'), mk=hdr.querySelector('.hmk');
+   if(!by||!nm||!role||!mk) return;
+   hdr.classList.remove('b3');
+   nm.style.fontSize=''; role.style.fontSize='';
+   mk.style.removeProperty('width'); mk.style.removeProperty('height');
+   if(by.clientWidth<40) return;                      /* hidden bar: nothing to fit */
+   var baseN=parseFloat(getComputedStyle(nm).fontSize)||14;
+   var baseR=parseFloat(getComputedStyle(role).fontSize)||12;
+   var need=function(){ return Math.max(nm.scrollWidth, role.scrollWidth); };
+   /* 1. the mascot gives way first, and only by the width that is actually missing */
+   var over=need()-by.clientWidth;
+   if(over>0.5){
+    var w=Math.max(50, 88-over-1);
+    mk.style.setProperty('width',w.toFixed(1)+'px','important');
+    mk.style.setProperty('height',w.toFixed(1)+'px','important');
+   }
+   /* 2. the chrome compacts: smaller gaps, menu and pill */
+   if(need()>by.clientWidth+0.5) hdr.classList.add('b3');
+   /* 3. last resort: the text itself shrinks a little - never wraps, never clips */
+   var over2=need()-by.clientWidth;
+   if(over2>0.5){
+    var k=Math.max(0.68, by.clientWidth/need());
+    nm.style.fontSize=(baseN*k).toFixed(2)+'px';
+    if(role.scrollWidth>by.clientWidth+0.5) role.style.fontSize=(baseR*Math.max(k,0.8)).toFixed(2)+'px';
+   }
+   hdr.setAttribute('data-fit',(hdr.classList.contains('b3')?'c':'')+(nm.style.fontSize?'t':'')+(mk.style.width?'m':''));
+  }catch(e){}finally{ busy=false; }
+ }
+ window.__fitBar=fit;
+ function boot(){ fit(); setTimeout(fit,120); setTimeout(fit,600); setTimeout(fit,1600); setTimeout(fit,3000); }
+ if(document.readyState!=='loading') boot(); else document.addEventListener('DOMContentLoaded',boot);
+ window.addEventListener('load',fit);
+ window.addEventListener('resize',fit);
+ window.addEventListener('orientationchange',function(){ setTimeout(fit,300); });
+ if(window.visualViewport&&visualViewport.addEventListener) visualViewport.addEventListener('resize',fit);
+ if(document.fonts&&document.fonts.ready&&document.fonts.ready.then) document.fonts.ready.then(fit);
+ /* only a change in the bar width needs a new fit: the mascot size we set
+    changes the bar height, not its width, so this cannot feed itself */
+ try{ var lastW=-1;
+   var ro=new ResizeObserver(function(es){
+     var w=0; es.forEach(function(e){ w=Math.max(w, e.contentRect.width); });
+     if(Math.abs(w-lastW)<0.5) return;
+     lastW=w; fit();
+   });
+   ro.observe(document.querySelector('#hrow')||document.body);
+ }catch(e){}
+})();
+</script></body></html>

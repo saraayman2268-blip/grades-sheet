@@ -4,8 +4,9 @@
    page left running an older build is moved onto the new one by itself.
    v61: the header comment above was split by a stray comment-close, which made this
    whole file invalid javascript, so no browser could ever install a newer worker and
-   the update card looped forever. One comment block now, and the version moves to v61. */
-const VERSION = 'grades-shell-v61';
+   the update card looped forever. One comment block now, and the version moves to v61.
+   v62: the wordmark bar keeps its shape at any width and any system text scale (page BUILD v62). */
+const VERSION = 'grades-shell-v62';
 const PREFIX = 'grades-shell-';
 const FONT_CSS = 'https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&family=Poppins:wght@800&display=swap';
 const SHELL = [
