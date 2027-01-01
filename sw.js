@@ -20,8 +20,13 @@
    v70: the body's install/share row is gone (both live in the menu), the home type is a step
    smaller and no label ends in an ellipsis (BUILD v70).
    v71: the eight guide pictures are separate files now, fetched when the guide is opened and
-   kept by this worker for offline use (BUILD v71). */
-const VERSION = 'grades-shell-v71';
+   kept by this worker for offline use (BUILD v71).
+   v72: student names can be imported from an Excel file on the phone itself, and the
+   guide's eight pictures are in the offline shell list (BUILD v72).
+   v73: a restore now takes effect (the reload used to save the old state over it), a backup
+   with nothing in it is refused, and leaving the app can no longer save an empty state over
+   stored class lists (BUILD v73). */
+const VERSION = 'grades-shell-v73';
 const PREFIX = 'grades-shell-';
 const FONT_CSS = 'https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&family=Poppins:wght@800&display=swap';
 const SHELL = [
@@ -31,7 +36,16 @@ const SHELL = [
   './icons/icon-192.png',
   './icons/icon-512.png',
   './icons/icon-maskable-512.png',
-  './icons/icon-180.png'
+  './icons/icon-180.png',
+  /* the guide's eight pictures, so the guide works offline in a browser too */
+  './guide/g1.jpg',
+  './guide/g2.jpg',
+  './guide/g3.jpg',
+  './guide/g4.jpg',
+  './guide/g5.jpg',
+  './guide/g6.jpg',
+  './guide/g7.jpg',
+  './guide/g8.jpg'
 ];
 
 const putInCache = (key, response) => {
