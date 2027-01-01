@@ -7,8 +7,10 @@
    the update card looped forever. One comment block now, and the version moves to v61.
    v62: the wordmark bar keeps its shape at any width and any system text scale (page BUILD v62).
    v63: the usage guide is the eight picture steps, and the app checks for an update on every
-   resume and on network reconnect instead of only on the first page load (page BUILD v63). */
-const VERSION = 'grades-shell-v63';
+   resume and on network reconnect instead of only on the first page load (page BUILD v63).
+   v64: one «ثبت التطبيق» row in the menu: on Android it fetches and installs the APK, on
+   iPhone and desktop it runs the browser install prompt (page BUILD v64). */
+const VERSION = 'grades-shell-v64';
 const PREFIX = 'grades-shell-';
 const FONT_CSS = 'https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&family=Poppins:wght@800&display=swap';
 const SHELL = [
