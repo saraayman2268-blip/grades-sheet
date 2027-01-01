@@ -977,10 +977,7 @@ h1#app .wmk{display:none}
 .mbub{margin:10px auto 10px 10px;--tail:60px}
 </style>
 <style id="v68static">
-/* ===== v68 — the character is still: no sway, no tilt, no hop, no blink, no wave ===== */
-.mk .mbody,.mk img,.mk.greet .mbody,.mk.greet img,.mk .lid{animation:none!important;transform:none!important}
-.mk .lid{transform:scaleY(0)!important}
-.mk .hand,.mk.greet .hand{display:none!important}
+/* v68: the character moves again — the freeze rule that used to sit here is gone. */
 
 /* ===== v71 — the greeting bubble sizes to its line, so no line is clipped ===== */
 .mbub{max-height:none!important;height:auto!important;overflow:visible!important;min-height:0}
@@ -1108,7 +1105,7 @@ header .by,header .hmk,header #menuBtn,header #mode,header .yr{position:relative
 .fx-rose:after{display:none}
 .fx-flow{width:26px;height:26px;filter:drop-shadow(0 1px 2px #2c1b0d44);animation-name:fxFall;animation-timing-function:ease-in-out}
 .fx-bird{width:28px;height:17.5px;animation-name:fxGlide;animation-timing-function:ease-in-out}
-/* v12b *//* v12c */</style><style id="v60fix">header #occfx{display:none!important}header .by{direction:ltr;text-align:left}#byName{unicode-bidi:isolate}</style><style id="v63gh">
+/* v12b *//* v12c */</style><style id="v60fix">header .by{direction:ltr;text-align:left}#byName{unicode-bidi:isolate}</style><style id="v63gh">
 #ghbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 10px}
 #ghbar .ghb{border:2px solid #ff99c8;background:var(--card,#fff);color:#8a2b57;font:700 14px Cairo,Tahoma,sans-serif;border-radius:12px;padding:8px 14px;cursor:pointer;line-height:1.4}
 #ghbar .ghb.on{background:#ff2d7a;border-color:#ff2d7a;color:#fff}
@@ -2262,7 +2259,7 @@ load();
  try{new MutationObserver(paint).observe(document.documentElement,{attributes:true,attributeFilter:['data-mode']})}catch(e){}
  paint();
  if('serviceWorker' in navigator){
-  const BUILD='v67',APPVER='1.9.14';
+  const BUILD='v68',APPVER='1.9.15';
   const NEW='فيه نسخة جديدة من التطبيق — دوس هنا عشان تحدّث';
   let sw=null,latest=null,seen=0;
   const box=()=>document.getElementById('upd');

@@ -14,8 +14,10 @@
    page), and the wording that addressed the teacher in the feminine is now neutral (BUILD v65).
    v66: one type scale for the three sheets (13px cells, 11px headers, 40px rows, 46px header
    rows) and a fit pass that shrinks a value to 9px before it widens its column (BUILD v66).
-   v67: the voice button stays the floating button it always was (BUILD v67). */
-const VERSION = 'grades-shell-v67';
+   v67: the voice button stays the floating button it always was (BUILD v67).
+   v68: the header's occasion layer is visible again (an old rule had it at display:none) and
+   the mascot moves again (an old rule had frozen it) — BUILD v68. */
+const VERSION = 'grades-shell-v68';
 const PREFIX = 'grades-shell-';
 const FONT_CSS = 'https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&family=Poppins:wght@800&display=swap';
 const SHELL = [
