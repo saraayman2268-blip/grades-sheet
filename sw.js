@@ -15,9 +15,11 @@
    v66: one type scale for the three sheets (13px cells, 11px headers, 40px rows, 46px header
    rows) and a fit pass that shrinks a value to 9px before it widens its column (BUILD v66).
    v67: the voice button stays the floating button it always was (BUILD v67).
-   v68: the header's occasion layer is visible again (an old rule had it at display:none) and
-   the mascot moves again (an old rule had frozen it) — BUILD v68. */
-const VERSION = 'grades-shell-v68';
+   v68: the header's occasion layer is visible again (an old rule had it at display:none).
+   v69: the motion belongs to the bar only — the mascot is still again (BUILD v69).
+   v70: the body's install/share row is gone (both live in the menu), the home type is a step
+   smaller and no label ends in an ellipsis (BUILD v70). */
+const VERSION = 'grades-shell-v70';
 const PREFIX = 'grades-shell-';
 const FONT_CSS = 'https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&family=Poppins:wght@800&display=swap';
 const SHELL = [
