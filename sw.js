@@ -1,4 +1,6 @@
 /* Grades — offline app shell. Bump VERSION when the app files change.
+   v79: the sheet no longer re-measures every cell on each keystroke, and كشف المتوسط prints
+   its names and grades black and heavy (page BUILD='v79').
    v53: counters print Latin digits, always with the number (page BUILD='v53').
    v51: an update must reach the teacher on her next open with a connection, and a
    page left running an older build is moved onto the new one by itself.
@@ -34,7 +36,7 @@
    v77: «حذف أسماء الفصل» in the menu clears a whole class in one step, with a confirmation
    that names the class, and a one-tap undo that survives a reload (BUILD v77).
    v78: «حذف الأسماء» sits in the sheet's own row beside «غ غياب» and «كيبورد أرقام» (BUILD v78). */
-const VERSION = 'grades-shell-v78';
+const VERSION = 'grades-shell-v79';
 const PREFIX = 'grades-shell-';
 const FONT_CSS = 'https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&family=Poppins:wght@800&display=swap';
 const SHELL = [

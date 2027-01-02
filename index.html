@@ -1125,7 +1125,18 @@ header .by,header .hmk,header #menuBtn,header #mode,header .yr{position:relative
 #ghbar .ghb:disabled{opacity:.5}
 #ghbar .ghh{font:700 12.5px Cairo,Tahoma,sans-serif;color:#6b5d78;line-height:1.5}
 #out input.gh{color:#c2185b;font-weight:800;background:#fff0f6;text-align:center}
-</style></head>
+</style>
+<style id="v79avg">
+/* v79: in كشف المتوسط the name and the grades are real data, not placeholder text.
+   The sheet is always on white paper, so the name must not take the night-mode ink,
+   and both the name and the numbers carry a heavier weight on screen and in the PDF. */
+#out table.sheet.official td{font-weight:700!important;color:#111!important}
+#out table.sheet.official .nm{color:#111!important;font-weight:800!important;background:#fff!important;border-color:#9aa7b4!important;border-style:solid!important}
+#out table.sheet.official .nm::placeholder{color:#8fa9bd!important;font-weight:600!important}
+#out table.sheet.official .nm:focus{background:#fff!important}
+#out table.sheet.official td b,#out table.sheet.official td.tot,#out table.sheet.official tr.maxrow td{color:#111!important;font-weight:800!important}
+</style>
+</head>
 <body><main>
 <div id="hrow"><header><span class="mk hmk" id="hmk" aria-hidden="true"><b class="mbody"><img id="mImg" alt=""><i class="lid l"></i><i class="lid r"></i><span class="hand" aria-hidden="true"><svg viewBox="0 0 40 44"><g fill="#f2c19a"><rect x="9" y="15" width="23" height="24" rx="11"/><rect x="9" y="5" width="6" height="18" rx="3"/><rect x="16" y="2" width="6" height="21" rx="3"/><rect x="23" y="4" width="6" height="19" rx="3"/><rect x="30" y="10" width="5" height="14" rx="2.5" transform="rotate(9 32 17)"/><rect x="3" y="21" width="8" height="16" rx="4" transform="rotate(-25 7 29)"/></g></svg></span></b></span><div class="by"><span id="byName">By Sarah Ayman Mousa</span><small class="role"><span>English Teacher</span><a class="fb" href="https://www.facebook.com/share/1EV2rX1Ybu/" target="_blank" rel="noopener" aria-label="Facebook page"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path fill="#1877F2" d="M12 2C6.48 2 2 6.48 2 12c0 4.99 3.66 9.13 8.44 9.88v-6.99H7.9v-2.89h2.54V9.85c0-2.51 1.49-3.9 3.77-3.9 1.09 0 2.24.2 2.24.2v2.46h-1.26c-1.24 0-1.63.77-1.63 1.56v1.87h2.78l-.44 2.89h-2.34v6.99C18.34 21.13 22 16.99 22 12c0-5.52-4.48-10-10-10z"/></svg></a><b class="yr" id="yr">2027</b></small></div><button id="mode" type="button" hidden></button><button id="menuBtn" type="button" aria-label="القائمة" aria-haspopup="dialog" aria-expanded="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><i class="occfx" id="occfx" aria-hidden="true"></i></header><div class="mbub" id="mBub" hidden aria-live="off"><span id="mTxt"></span><button type="button" class="mx" id="mX" aria-label="إغلاق">×</button></div></div>
 <h1 id="app" dir="ltr"><span>G</span>rades</h1>
@@ -1843,7 +1854,7 @@ function pageImages(){
   const text=(t,x,y,size,bold,color)=>{g.fillStyle=color||'#111';g.font=(bold?'700 ':'400 ')+size+'px Cairo,Tahoma,sans-serif';g.fillText(String(t),x,y)};
   const setFont=f=>{g.font='700 '+f+'px Cairo,Tahoma,sans-serif'};
   const fitName=(t,rx,cy,maxW)=>{const str=String(t||'').trim();if(!str)return;
-   const set=f=>{g.font='400 '+f+'px Cairo,Tahoma,sans-serif'};
+   const set=f=>{g.font='700 '+f+'px Cairo,Tahoma,sans-serif'};
    for(let f=15;f>=10;f--){set(f);if(g.measureText(str).width<=maxW){g.fillStyle='#111';g.fillText(str,rx,cy);return}}
    const words=str.split(' ');let best=null;
    for(let i2=1;i2<words.length;i2++){const a=words.slice(0,i2).join(' '),b2=words.slice(i2).join(' ');
@@ -1896,7 +1907,7 @@ function pageImages(){
     g.strokeStyle='#8a8a9a';g.strokeRect(x,top,w,rh);
     if(k===1&&y>=2){g.textAlign='right';fitName(v,x+w-10,top+rh/2,w-18);g.textAlign='center';return}
     if(y===0){fitText(String(v),x+w/2,top+rh/2,w-6);return}
-    text(v,x+w/2,top+rh/2,k===1?16:19,y<2,'#111')})});
+    text(v,x+w/2,top+rh/2,k===1?16:19,true,'#111')})});
   out.push(c.toDataURL('image/jpeg',0.92))}
  return out}
 function makePdf(urls){
@@ -1934,7 +1945,17 @@ const FIT=(function(){
  ];
  function one(el,lines,min){
   if(!el||!el.isConnected)return;
-  if(el.querySelector&&el.querySelector('.hcol'))return;      /* the cell wraps an editable header */
+  /* v79: an input whose value and layout have not changed since its last fit needs no
+     second fit. Without this the whole sheet was re-measured on every keystroke.
+     The check sits first, before any getComputedStyle, so a skipped cell costs nothing. */
+  if(el.tagName==='INPUT'){
+   var _v=el.value||'';
+   if(!_v.trim())return;
+   var _k=lines+'|'+min+'|'+(window.__fitEpoch||0)+'|'+_v;
+   if(el.dataset.fk===_k&&el.style.fontSize)return;
+   el.dataset.fk=_k;
+  }
+  if(el.querySelector&&el.tagName!=='INPUT'&&el.querySelector('.hcol'))return;      /* the cell wraps an editable header */
   const input=el.tagName==='INPUT', edit=input||el.isContentEditable;
   if(!input&&document.activeElement===el)return;              /* never touch the box she is typing in */
   if(!input&&el.dataset.full!==undefined){el.textContent=el.dataset.full;delete el.dataset.full}
@@ -2381,7 +2402,7 @@ load();
  try{new MutationObserver(paint).observe(document.documentElement,{attributes:true,attributeFilter:['data-mode']})}catch(e){}
  paint();
  if('serviceWorker' in navigator){
-  const BUILD='v78',APPVER='1.9.21';
+  const BUILD='v79',APPVER='1.9.22';
   const NEW='فيه نسخة جديدة من التطبيق — دوس هنا عشان تحدّث';
   let sw=null,latest=null,seen=0;
   const box=()=>document.getElementById('upd');
@@ -3640,59 +3661,67 @@ header.b3 .yr{padding:1px 5px!important;margin-inline-start:4px!important}
   var w=rg.getBoundingClientRect().width;
   return Math.ceil(w);
  }
+ /* v79: shrink by ratio instead of half a pixel at a time. The old loop read the width
+    after every 0.5px step (up to 40 forced layouts per element); this one reads it at
+    most a handful of times and lands on the same largest size that fits. */
  function shrink(el,base,avail,floor){
   var f=base;
   el.style.setProperty('font-size',f+'px','important');
+  var w=textW(el);
+  if(w<=avail)return {f:f,over:w-avail};
   var guard=0;
-  while(f>floor&&textW(el)>avail&&guard++<40){f=Math.max(floor,+(f-STEP).toFixed(2));el.style.setProperty('font-size',f+'px','important')}
-  return {f:f,over:textW(el)-avail};
+  while(f>floor&&w>avail&&guard++<5){
+   var next=w>0?Math.ceil((f*avail/w)*2)/2:+(f-STEP).toFixed(2);
+   if(!(next<f))next=+(f-STEP).toFixed(2);
+   f=Math.max(floor,+next.toFixed(2));
+   el.style.setProperty('font-size',f+'px','important');
+   w=textW(el);
+  }
+  return {f:f,over:w-avail};
  }
- function fitTable(t){
-  var cs=getComputedStyle(t);
-  var base=px(cs.getPropertyValue('--sh-fs'))||13, baseH=px(cs.getPropertyValue('--sh-fsh'))||11;
-  var cells=Array.prototype.slice.call(t.querySelectorAll('th,td'));
-  var grow={};
-  cells.forEach(function(c){
-   var isHead=c.tagName==='TH', isName=(c.cellIndex===1);
-   if(isName){
-    /* the name column has its own rule: fit the name into two lines, never let it
-       squeeze the number columns */
-    var nm=c.querySelector('.nm,input');
-    if(nm){
-     var inner0=c.querySelectorAll('.nm,input');
-     var avail0=c.clientWidth-px(getComputedStyle(c).paddingLeft)-px(getComputedStyle(c).paddingRight)-3;
-     if(avail0>0){
-      var prevWS=nm.style.whiteSpace;
-      nm.style.whiteSpace='nowrap';
-      var full=textW(nm);
-      nm.style.whiteSpace=prevWS;
-      var b0=base;
+ /* one cell: the same work fitTable used to do for every cell, callable on its own */
+ function cellWork(c,base,baseH,grow){
+  var isHead=c.tagName==='TH', isName=(c.cellIndex===1);
+  if(isName){
+   /* the name column has its own rule: fit the name into two lines, never let it
+      squeeze the number columns */
+   var nm=c.querySelector('.nm,input');
+   if(nm){
+    var avail0=c.clientWidth-px(getComputedStyle(c).paddingLeft)-px(getComputedStyle(c).paddingRight)-3;
+    if(avail0>0){
+     var prevWS=nm.style.whiteSpace;
+     nm.style.whiteSpace='nowrap';
+     var full=textW(nm);
+     nm.style.whiteSpace=prevWS;
+     var b0=base;
+     nm.style.setProperty('font-size',b0+'px','important');
+     var want=Math.ceil(Math.min(full,Math.ceil(full/2)+6)/SAFETY)+8;
+     if(want>avail0){
       nm.style.setProperty('font-size',b0+'px','important');
-      var want=Math.ceil(Math.min(full,Math.ceil(full/2)+6)/SAFETY)+8;
-      if(want>avail0){
-       nm.style.setProperty('font-size',b0+'px','important');
-       var sh2=shrink(nm,b0,Math.min(want,NAME_CAP)-8,MINNAME);
-      }
-      grow[1]=Math.max(grow[1]||0,Math.min(want,NAME_CAP)-Math.round(c.getBoundingClientRect().width)+3);
+      shrink(nm,b0,Math.min(want,NAME_CAP)-8,MINNAME);
      }
+     grow[1]=Math.max(grow[1]||0,Math.min(want,NAME_CAP)-Math.round(c.getBoundingClientRect().width)+3);
     }
-    return;
    }
-   var inner=Array.prototype.slice.call(c.querySelectorAll('input,b,.nm,span'));
-   var avail=c.clientWidth-px(getComputedStyle(c).paddingLeft)-px(getComputedStyle(c).paddingRight)-3-(c.tagName==='TH'?2:0);
-   if(avail<=0)return;
-   var need=0,worst=null;
-   inner.forEach(function(el){
-    var b=isHead?baseH:base;
-    el.style.removeProperty('font-size');
-    var r=shrink(el,b,avail/SAFETY,isName?MINNAME:MIN);
-    if(r.over>need){need=r.over;worst=el}
-   });
-   if(worst&&need>0){
-    var col=c.cellIndex;
-    grow[col]=Math.max(grow[col]||0,Math.ceil(need)+6);
-   }
+   return;
+  }
+  var inner=Array.prototype.slice.call(c.querySelectorAll('input,b,.nm,span'));
+  var avail=c.clientWidth-px(getComputedStyle(c).paddingLeft)-px(getComputedStyle(c).paddingRight)-3-(c.tagName==='TH'?2:0);
+  if(avail<=0)return;
+  var need=0,worst=null;
+  inner.forEach(function(el){
+   var b=isHead?baseH:base;
+   el.style.removeProperty('font-size');
+   var r=shrink(el,b,avail/SAFETY,isName?MINNAME:MIN);
+   if(r.over>need){need=r.over;worst=el}
   });
+  if(worst&&need>0){
+   var col=c.cellIndex;
+   grow[col]=Math.max(grow[col]||0,Math.ceil(need)+6);
+  }
+ }
+ /* widths are applied once per changed column, over every row of that column */
+ function applyGrow(t,grow){
   Object.keys(grow).forEach(function(col){
    var extra=grow[col];
    var head=t.querySelector('tr th:nth-child('+(+col+1)+')');
@@ -3706,6 +3735,23 @@ header.b3 .yr{padding:1px 5px!important;margin-inline-start:4px!important}
    set(head);
    Array.prototype.forEach.call(t.querySelectorAll('tr'),function(r){set(r.cells[+col])});
   });
+  if(Object.keys(grow).length&&window.__fitBump)window.__fitBump();
+ }
+ function scale(t){
+  var cs=getComputedStyle(t);
+  return {base:px(cs.getPropertyValue('--sh-fs'))||13, baseH:px(cs.getPropertyValue('--sh-fsh'))||11};
+ }
+ function fitTable(t){
+  var s=scale(t), grow={};
+  Array.prototype.slice.call(t.querySelectorAll('th,td')).forEach(function(c){cellWork(c,s.base,s.baseH,grow)});
+  applyGrow(t,grow);
+ }
+ /* v79: fit only the cells that changed, not the whole sheet */
+ function fitSome(t,cells){
+  if(!t||!cells.length)return;
+  var s=scale(t), grow={};
+  cells.forEach(function(c){if(c.isConnected&&t.contains(c))cellWork(c,s.base,s.baseH,grow)});
+  applyGrow(t,grow);
  }
  function fit(){
   var t=document.querySelector('#out table.sheet');
@@ -3714,10 +3760,40 @@ header.b3 .yr{padding:1px 5px!important;margin-inline-start:4px!important}
   try{clearTimeout(fit._t2);fit._t2=setTimeout(function(){try{fitTable(t)}catch(e){}},160)}catch(e){}
  }
  window.__v66fit=fit;
+ window.__v66fitSome=fitSome;
+ window.__fitEpoch=0;
+ window.__fitBump=function(){window.__fitEpoch=(window.__fitEpoch||0)+1};
  var out=document.getElementById('out');
  if(out){
-  var q=null;
-  new MutationObserver(function(){if(q)return;q=requestAnimationFrame(function(){q=null;fit()})}).observe(out,{childList:true,subtree:true});
+  var q=null, pending=[];
+  var handle=function(recs){
+   var t=document.querySelector('#out table.sheet');
+   if(!t)return;
+   var full=false, cells=[], seen=[];
+   for(var i=0;i<recs.length&&!full;i++){
+    var r=recs[i], n=r.target;
+    var cell=n&&(n.nodeType===1?n:n.parentElement);
+    cell=cell&&cell.closest?cell.closest('td,th'):null;
+    if(!cell||!t.contains(cell)){full=true;break}
+    if(r.type==='childList'){
+     var structural=false;
+     [].forEach.call(r.addedNodes,function(x){if(x.nodeType===1&&/^(TR|TBODY|TABLE|THEAD)$/.test(x.tagName))structural=true});
+     [].forEach.call(r.removedNodes,function(x){if(x.nodeType===1&&/^(TR|TBODY|TABLE|THEAD)$/.test(x.tagName))structural=true});
+     if(structural){full=true;break}
+    }
+    if(seen.indexOf(cell)<0){seen.push(cell);cells.push(cell)}
+   }
+   if(full||!cells.length){fit();return}
+   try{fitSome(t,cells)}catch(e){}
+  };
+  new MutationObserver(function(recs){
+   for(var i=0;i<recs.length;i++)pending.push(recs[i]);
+   if(q)return;
+   q=requestAnimationFrame(function(){
+    q=null;var rs=pending;pending=[];
+    try{handle(rs)}catch(e){}
+   });
+  }).observe(out,{childList:true,subtree:true,characterData:true});
  }
  addEventListener('resize',function(){fit()});
  if(document.readyState!=='loading')setTimeout(fit,60);else addEventListener('DOMContentLoaded',function(){setTimeout(fit,60)});
