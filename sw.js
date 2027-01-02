@@ -29,8 +29,12 @@
    v74: the import row is pink like the app's other action rows, in day and night mode (BUILD v74).
    v75: the Excel file picker shows every file again - the app no longer narrows the Android
    chooser to a MIME type, which was greying out .xlsx from WhatsApp, Drive and Downloads -
-   and the import reads the file by its bytes instead of its name (BUILD v75). */
-const VERSION = 'grades-shell-v75';
+   and the import reads the file by its bytes instead of its name (BUILD v75).
+   v76: a quiet copyright line at the bottom of the home page (BUILD v76).
+   v77: «حذف أسماء الفصل» in the menu clears a whole class in one step, with a confirmation
+   that names the class, and a one-tap undo that survives a reload (BUILD v77).
+   v78: «حذف الأسماء» sits in the sheet's own row beside «غ غياب» and «كيبورد أرقام» (BUILD v78). */
+const VERSION = 'grades-shell-v78';
 const PREFIX = 'grades-shell-';
 const FONT_CSS = 'https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&family=Poppins:wght@800&display=swap';
 const SHELL = [
